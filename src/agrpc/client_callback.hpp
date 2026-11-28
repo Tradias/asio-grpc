@@ -436,7 +436,7 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
     /**
      * @brief Read message
      *
-     * Initiate the read of a message. The argument must remain valid until the write completes (`wait_for_read`).
+     * Initiate the read of a message. The argument must remain valid until the read completes (`wait_for_read`).
      */
     void initiate_read(Response& response)
     {
@@ -445,9 +445,9 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
     }
 
     /**
-     * @brief Wait for write
+     * @brief Wait for read
      *
-     * Waits for the completion of a read. Only one wait for write may be outstanding at any time.
+     * Waits for the completion of a read. Only one wait for read may be outstanding at any time.
      *
      * Completion signature is `void(error_code, bool)`. If the bool is `false` then the rpc failed (cancelled,
      * disconnected, deadline reached, ...).
@@ -597,7 +597,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
     /**
      * @brief Read message
      *
-     * Initiate the read of a message. The argument must remain valid until the write completes (`wait_for_read`).
+     * Initiate the read of a message. The argument must remain valid until the read completes (`wait_for_read`).
      */
     void initiate_read(Response& response)
     {
@@ -606,9 +606,9 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
     }
 
     /**
-     * @brief Wait for write
+     * @brief Wait for read
      *
-     * Waits for the completion of a read. Only one wait for write may be outstanding at any time.
+     * Waits for the completion of a read. Only one wait for read may be outstanding at any time.
      *
      * Completion signature is `void(error_code, bool)`. If the bool is `false` then the rpc failed (cancelled,
      * disconnected, deadline reached, ...).
@@ -756,7 +756,10 @@ using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, deta
  *
  * **Per-Operation Cancellation**
  *
- * None (still in development)
+ * Terminal and partial. Cancellation is performed by invoking
+ * [grpc::ClientContext::TryCancel](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#abd0f6715c30287b75288015eee628984).
+ * Operations are also cancelled when the deadline of the rpc has been reached (see
+ * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 3.5.0
  */
@@ -773,7 +776,7 @@ auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync
                  Response* response)
             {
                 (*stub.*fn)(client_context, req, response,
-                            detail::UnaryRequestCallback{static_cast<decltype(handler)&&>(handler)});
+                            detail::UnaryRequestCallback{*client_context, static_cast<decltype(handler)&&>(handler)});
             },
             token, stub, &client_context, &req, &response);
     }
@@ -781,14 +784,7 @@ auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync
 #endif
     {
         return detail::sender_create<grpc::Status>(
-            [stub, fn, &client_context, &req, &response](auto& receiver)
-            {
-                (*stub.*fn)(&client_context, &req, &response,
-                            [&receiver](grpc::Status status)
-                            {
-                                receiver.set_value(static_cast<grpc::Status&&>(status));
-                            });
-            });
+            detail::UnaryRequestSenderFunction{fn, stub, client_context, req, response});
     }
 }
 

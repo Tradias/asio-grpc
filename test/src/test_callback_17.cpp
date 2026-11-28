@@ -50,18 +50,45 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr automatic cancellation
     CHECK_EQ(grpc::StatusCode::CANCELLED, p.get_future().get().error_code());
 }
 
-TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr TryCancel")
+#ifdef AGRPC_TEST_ASIO_HAS_CANCELLATION_SLOT
+TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr client-side cancellation")
+{
+    std::promise<bool> finish_ok;
+    service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
+    {
+        auto ptr = agrpc::make_reactor<agrpc::ServerUnaryReactor>(io_context.get_executor());
+        auto& r = *ptr;
+        r.wait_for_finish(
+            [&, ptr = std::move(ptr)](auto&&, bool ok)
+            {
+                finish_ok.set_value(ok);
+            });
+        return r.get();
+    };
+    std::promise<grpc::Status> p;
+    asio::cancellation_signal signal;
+    auto future = agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context, client_request,
+                                    client_response, asio::bind_cancellation_slot(signal.slot(), asio::use_future));
+    std::this_thread::sleep_until(test::one_second_from_now());
+    signal.emit(asio::cancellation_type::terminal);
+    auto status = future.get();
+    CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
+    CHECK_FALSE(finish_ok.get_future().get());
+}
+#endif
+
+TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr server-side TryCancel")
 {
     std::promise<bool> finish_ok;
     asio::steady_timer timer{io_context};
     service.unary = [&](grpc::CallbackServerContext* context, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
         auto ptr = agrpc::make_reactor<agrpc::ServerUnaryReactor>(io_context.get_executor());
-        auto& rpc = *ptr;
+        auto& r = *ptr;
         context->TryCancel();
         timer.expires_after(std::chrono::milliseconds(200));
         timer.async_wait(
-            [&, ptr](auto&&)
+            [&, ptr = std::move(ptr)](auto&&)
             {
                 ptr->wait_for_finish(
                     [&, ptr](auto&&, bool ok)
@@ -69,7 +96,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr TryCancel")
                         finish_ok.set_value(ok);
                     });
             });
-        return rpc.get();
+        return r.get();
     };
     auto [status, response] = make_unary_request();
     CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
@@ -162,13 +189,13 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr")
         auto& rpc = *ptr;
         rpc.initiate_read(server_request);
         rpc.wait_for_read(
-            [&, ptr](auto&&, bool ok)
+            [&, ptr = std::move(ptr)](auto&&, bool ok) mutable
             {
                 CHECK(ok);
                 CHECK_EQ(1, server_request.integer());
                 rpc.initiate_read(server_request);
                 rpc.wait_for_read(
-                    [&, ptr](auto&&, bool ok)
+                    [&, ptr = std::move(ptr)](auto&&, bool ok)
                     {
                         CHECK(ok);
                         CHECK_EQ(2, server_request.integer());
@@ -198,7 +225,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr writes done
         auto& rpc = *ptr;
         rpc.initiate_read(server_request);
         rpc.wait_for_read(
-            [&, ptr](auto&&, bool ok)
+            [&, ptr = std::move(ptr)](auto&&, bool ok)
             {
                 CHECK_FALSE(ok);
                 rpc.initiate_finish(grpc::Status::OK);
@@ -262,13 +289,13 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback ptr")
         server_response.set_integer(1);
         rpc.initiate_write(server_response);
         rpc.wait_for_write(
-            [&, ptr](auto&&, bool ok)
+            [&, ptr = std::move(ptr)](auto&&, bool ok) mutable
             {
                 CHECK(ok);
                 server_response.set_integer(2);
                 rpc.initiate_write(server_response);
                 rpc.wait_for_write(
-                    [&, ptr](auto&&, bool ok)
+                    [&, ptr = std::move(ptr)](auto&&, bool ok)
                     {
                         CHECK(ok);
                         rpc.initiate_finish(grpc::Status::OK);
@@ -286,6 +313,8 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback ptr")
     rpc->initiate_read(client_response);
     CHECK(rpc->wait_for_read(asio::use_future).get());
     CHECK_EQ(2, client_response.integer());
+    rpc->initiate_read(client_response);
+    CHECK_FALSE(rpc->wait_for_read(asio::use_future).get());
     rpc->initiate_read(client_response);
     CHECK_FALSE(rpc->wait_for_read(asio::use_future).get());
     auto status = rpc->wait_for_finish(asio::use_future).get();

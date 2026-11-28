@@ -24,6 +24,7 @@
 #include <grpcpp/support/client_callback.h>
 #include <grpcpp/support/status.h>
 
+#include <agrpc/detail/asio_macros.hpp>
 #include <agrpc/detail/config.hpp>
 
 AGRPC_NAMESPACE_BEGIN()
@@ -55,6 +56,21 @@ template <class CompletionHandler>
 class UnaryRequestCallback
 {
   private:
+    struct StopFunction
+    {
+#ifdef AGRPC_ASIO_HAS_CANCELLATION_SLOT
+        void operator()(asio::cancellation_type type) const
+        {
+            if (static_cast<bool>(type & (asio::cancellation_type::terminal | asio::cancellation_type::partial)))
+            {
+                client_context_.TryCancel();
+            }
+        }
+#endif
+
+        grpc::ClientContext& client_context_;
+    };
+
     using WorkTracker = detail::WorkTracker<assoc::associated_executor_t<CompletionHandler>>;
 
     struct State : WorkTracker
@@ -92,9 +108,16 @@ class UnaryRequestCallback
     using Storage = decltype(create(std::declval<CompletionHandler&&>()));
 
   public:
-    explicit UnaryRequestCallback(CompletionHandler&& handler)
+    explicit UnaryRequestCallback(grpc::ClientContext& client_context, CompletionHandler&& handler)
         : storage_(create(static_cast<CompletionHandler&&>(handler)))
     {
+        if constexpr (detail::IS_STOP_EVER_POSSIBLE_V<detail::CancellationSlotT<CompletionHandler&>>)
+        {
+            if (auto slot = detail::get_cancellation_slot(storage_->handler_); slot.is_connected())
+            {
+                slot.assign(StopFunction{client_context});
+            }
+        }
     }
 
     void operator()(grpc::Status status)
@@ -120,6 +143,35 @@ class UnaryRequestCallback
     Storage storage_;
 };
 #endif
+
+template <class StubAsync, class Request, class Response>
+struct UnaryRequestSenderFunction
+{
+    struct StopFunction
+    {
+        void operator()() { client_context_.TryCancel(); }
+
+        grpc::ClientContext& client_context_;
+    };
+
+    StopFunction stop_function_arg() { return {client_context_}; }
+
+    template <class Receiver>
+    void operator()(Receiver& receiver)
+    {
+        (*stub_.*fn_)(&client_context_, &req_, &response_,
+                      [&receiver](grpc::Status status)
+                      {
+                          receiver.set_value(static_cast<grpc::Status&&>(status));
+                      });
+    }
+
+    detail::AsyncUnaryFn<StubAsync, Request, Response> fn_;
+    StubAsync* stub_;
+    grpc::ClientContext& client_context_;
+    const Request& req_;
+    Response& response_;
+};
 
 #define AGRPC_STORAGE_HAS_CORRECT_OFFSET(D, E, S) \
     static_assert(decltype(std::declval<D>().E)::Storage::OFFSET == offsetof(D, S) - offsetof(D, E))

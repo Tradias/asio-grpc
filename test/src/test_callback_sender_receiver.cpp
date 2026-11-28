@@ -53,21 +53,62 @@ struct ServerCallbackStdexecTest : test::GrpcClientServerCallbackTest
     std::promise<void> server_done_promise;
 };
 
-TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback coroutine automatic cancellation")
+TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback automatic cancellation")
 {
     service.unary = [](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
         auto ptr = agrpc::make_reactor<agrpc::BasicServerUnaryReactor<void>>();
         return ptr->get();
     };
-    Request request;
-    Response response;
-    auto status = test::sync_wait(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context,
-                                                    request, response, agrpc::use_sender));
-    CHECK_EQ(grpc::StatusCode::CANCELLED, status->error_code());
+    auto [status, response] = make_unary_request();
+    CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
 }
 
-TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback coroutine TryCancel")
+#ifdef AGRPC_UNIFEX
+TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "unifex Unary callback stop client-side")
+{
+    const auto wait = [](auto&&...)
+    {
+        return unifex::just();
+    };
+    agrpc::GrpcExecutor e;
+    exec::async_scope scope;
+    agrpc::Waiter<void()> start_finish;
+    agrpc::Waiter<void()> call_accepted;
+    service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
+    {
+        auto ptr = agrpc::make_reactor<agrpc::BasicServerUnaryReactor<void>>();
+        test::scope_spawn_detached(scope, stdexec::then(start_finish.wait(agrpc::use_sender),
+                                                        [ptr]
+                                                        {
+                                                            ptr->initiate_finish(grpc::Status::OK);
+                                                        }));
+        test::scope_spawn_detached(scope, call_accepted.initiate(wait, e));
+        return ptr->get();
+    };
+    unifex::inplace_stop_source stop;
+    grpc::Status status;
+    auto unary_call = unifex::with_query_value(
+        stdexec::then(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context,
+                                        client_request, client_response, agrpc::use_sender),
+                      [&](auto&& s)
+                      {
+                          status = s;
+                          test::scope_spawn_detached(scope, start_finish.initiate(wait, e));
+                      }),
+        unifex::get_stop_token, stop.get_token());
+    stdexec::sync_wait(stdexec::when_all(std::move(unary_call), stdexec::sequence(call_accepted.wait(agrpc::use_sender),
+                                                                                  unifex::then(unifex::just(),
+                                                                                               [&]
+                                                                                               {
+                                                                                                   stop.request_stop();
+                                                                                               }))));
+    CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
+    stdexec::sync_wait(test::scope_on_empty(scope));
+}
+#endif
+
+TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback TryCancel server-side")
 {
     bool finish_ok;
     exec::async_scope scope;
@@ -89,7 +130,7 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback coroutine T
     CHECK_FALSE(finish_ok);
 }
 
-TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback coroutine finish successfully")
+TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback finish successfully")
 {
     bool use_wait_for_finish{};
     SUBCASE("wait_for_finish") { use_wait_for_finish = true; }

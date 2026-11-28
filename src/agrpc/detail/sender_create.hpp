@@ -17,6 +17,7 @@
 
 #include <agrpc/detail/execution.hpp>
 #include <agrpc/detail/sender_of.hpp>
+#include <agrpc/detail/stop_callback_lifetime.hpp>
 #include <agrpc/detail/utility.hpp>
 
 #include <agrpc/detail/config.hpp>
@@ -31,8 +32,11 @@ template <class Receiver, class Fn, class... ValueTypes>
 struct OperationState
 {
     using operation_state_concept = exec::operation_state_t;
+    using StopFunction = typename Fn::StopFunction;
+    using StopToken = exec::stop_token_type_t<Receiver&>;
+    using StopCallback = detail::StopCallbackLifetime<StopToken, StopFunction>;
 
-    OperationState(Receiver rec, Fn fn) : rec_(static_cast<Receiver&&>(rec)), fn_(static_cast<Fn&&>(fn)) {}
+    OperationState(Receiver rec, Fn fn) : rec_(static_cast<Receiver&&>(rec)), impl_(static_cast<Fn&&>(fn)) {}
 
     template <class... Ts>
     void set_value(Ts&&... ts) noexcept
@@ -43,6 +47,7 @@ struct OperationState
             // Sender's value_types. For example, if set_value is called with
             // an lvalue reference but the create Sender sends non-reference
             // values.
+            reset_stop_callback();
             exec::set_value(std::move(rec_), static_cast<ValueTypes>(static_cast<Ts&&>(ts))...);
         }
         AGRPC_CATCH(...) { exec::set_error(std::move(rec_), std::current_exception()); }
@@ -51,16 +56,31 @@ struct OperationState
     template <class Error>
     void set_error(Error&& error) noexcept
     {
+        reset_stop_callback();
         exec::set_error(static_cast<Receiver&&>(rec_), static_cast<Error&&>(error));
     }
 
-    void set_done() noexcept { exec::set_done(static_cast<Receiver&&>(rec_)); }
+    void set_done() noexcept
+    {
+        reset_stop_callback();
+        exec::set_done(static_cast<Receiver&&>(rec_));
+    }
 
     void start() noexcept
     {
         try
         {
-            fn_(*this);
+            if constexpr (StopCallback::IS_STOPPABLE)
+            {
+                auto stop_token = exec::get_stop_token(exec::get_env(rec_));
+                if (stop_token.stop_requested())
+                {
+                    exec::set_done(static_cast<Receiver&&>(rec_));
+                    return;
+                }
+                emplace_stop_callback(static_cast<StopToken&&>(stop_token));
+            }
+            func()(*this);
         }
         catch (...)
         {
@@ -69,8 +89,19 @@ struct OperationState
     }
 
   private:
+    void emplace_stop_callback(StopToken&& stop_token) noexcept
+    {
+        stop_callback().emplace(static_cast<StopToken&&>(stop_token), func().stop_function_arg());
+    }
+
+    void reset_stop_callback() noexcept { stop_callback().reset(); }
+
+    Fn& func() noexcept { return impl_.first(); }
+
+    StopCallback& stop_callback() noexcept { return impl_.second(); }
+
     Receiver rec_;
-    Fn fn_;
+    detail::CompressedPair<Fn, StopCallback> impl_;
 };
 
 #ifdef AGRPC_STDEXEC
