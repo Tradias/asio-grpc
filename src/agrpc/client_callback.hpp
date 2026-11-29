@@ -187,12 +187,17 @@ using ClientUnaryReactorBase = BasicClientUnaryReactorBase<detail::DefaultReacto
  *
  * @since 3.5.0
  */
-template <class Request, class Executor>
-class BasicClientWriteReactor : private grpc::ClientWriteReactor<Request>,
+template <class RequestT, class Executor>
+class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
                                 public detail::ReactorExecutorBase<Executor>,
                                 public detail::ReactorClientContextBase
 {
   public:
+    /**
+     * @brief The request message type
+     */
+    using Request = RequestT;
+
     /**
      * @brief Rebind the BasicClientWriteReactor to another executor
      */
@@ -202,7 +207,7 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<Request>,
         /**
          * @brief The BasicClientWriteReactor type when rebound to the specified executor
          */
-        using other = BasicClientWriteReactor<Request, OtherExecutor>;
+        using other = BasicClientWriteReactor<RequestT, OtherExecutor>;
     };
 
     /**
@@ -213,10 +218,10 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<Request>,
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync, class Response>
-    void start(detail::AsyncClientStreamingReactorFn<StubAsync, Request, Response> fn, StubAsync* stub,
+    void start(detail::AsyncClientStreamingReactorFn<StubAsync, RequestT, Response> fn, StubAsync* stub,
                Response& response)
     {
-        (*stub.*fn)(&this->context(), &response, static_cast<grpc::ClientWriteReactor<Request>*>(this));
+        (*stub.*fn)(&this->context(), &response, static_cast<grpc::ClientWriteReactor<RequestT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -242,7 +247,7 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<Request>,
      * If `WriteOptions::set_last_message()` is present then no more calls to `initiate_write` or `initiate_writes_done`
      * are allowed.
      */
-    void initiate_write(const Request& request, grpc::WriteOptions options = {})
+    void initiate_write(const RequestT& request, grpc::WriteOptions options = {})
     {
         data_.write_.reset();
         this->StartWrite(&request, options);
@@ -385,12 +390,17 @@ using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::Defa
  *
  * @since 3.5.0
  */
-template <class Response, class Executor>
-class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
+template <class ResponseT, class Executor>
+class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
                                public detail::ReactorExecutorBase<Executor>,
                                public detail::ReactorClientContextBase
 {
   public:
+    /**
+     * @brief The response message type
+     */
+    using Response = ResponseT;
+
     /**
      * @brief Rebind the BasicClientReadReactor to another executor
      */
@@ -400,7 +410,7 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
         /**
          * @brief The BasicClientReadReactor type when rebound to the specified executor
          */
-        using other = BasicClientReadReactor<Response, OtherExecutor>;
+        using other = BasicClientReadReactor<ResponseT, OtherExecutor>;
     };
 
     /**
@@ -411,10 +421,10 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync, class Request>
-    void start(detail::AsyncServerStreamingReactorFn<StubAsync, Request, Response> fn, StubAsync* stub,
+    void start(detail::AsyncServerStreamingReactorFn<StubAsync, Request, ResponseT> fn, StubAsync* stub,
                const Request& request)
     {
-        (*stub.*fn)(&this->context(), &request, static_cast<grpc::ClientReadReactor<Response>*>(this));
+        (*stub.*fn)(&this->context(), &request, static_cast<grpc::ClientReadReactor<ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -438,7 +448,7 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<Response>,
      *
      * Initiate the read of a message. The argument must remain valid until the read completes (`wait_for_read`).
      */
-    void initiate_read(Response& response)
+    void initiate_read(ResponseT& response)
     {
         data_.read_.reset();
         this->StartRead(&response);
@@ -547,12 +557,22 @@ using ClientReadReactorBase = BasicClientReadReactorBase<Response, detail::Defau
  *
  * @since 3.5.0
  */
-template <class Request, class Response, class Executor>
-class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response>,
+template <class RequestT, class ResponseT, class Executor>
+class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, ResponseT>,
                                public detail::ReactorExecutorBase<Executor>,
                                public detail::ReactorClientContextBase
 {
   public:
+    /**
+     * @brief The request message type
+     */
+    using Request = RequestT;
+
+    /**
+     * @brief The response message type
+     */
+    using Response = ResponseT;
+
     /**
      * @brief Rebind the BasicClientBidiReactor to another executor
      */
@@ -562,7 +582,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
         /**
          * @brief The BasicClientBidiReactor type when rebound to the specified executor
          */
-        using other = BasicClientBidiReactor<Request, Response, OtherExecutor>;
+        using other = BasicClientBidiReactor<RequestT, ResponseT, OtherExecutor>;
     };
 
     /**
@@ -573,9 +593,9 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync>
-    void start(detail::AsyncBidiStreamingReactorFn<StubAsync, Request, Response> fn, StubAsync* stub)
+    void start(detail::AsyncBidiStreamingReactorFn<StubAsync, RequestT, ResponseT> fn, StubAsync* stub)
     {
-        (*stub.*fn)(&this->context(), static_cast<grpc::ClientBidiReactor<Request, Response>*>(this));
+        (*stub.*fn)(&this->context(), static_cast<grpc::ClientBidiReactor<RequestT, ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -599,7 +619,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
      *
      * Initiate the read of a message. The argument must remain valid until the read completes (`wait_for_read`).
      */
-    void initiate_read(Response& response)
+    void initiate_read(ResponseT& response)
     {
         data_.read_.reset();
         this->StartRead(&response);
@@ -626,7 +646,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<Request, Response
      * If `WriteOptions::set_last_message()` is present then no more calls to `initiate_write` or `initiate_writes_done`
      * are allowed.
      */
-    void initiate_write(const Request& request, grpc::WriteOptions options = {})
+    void initiate_write(const RequestT& request, grpc::WriteOptions options = {})
     {
         data_.write_.reset();
         this->StartWrite(&request, options);

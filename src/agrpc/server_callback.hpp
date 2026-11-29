@@ -204,10 +204,15 @@ using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReacto
  *
  * @since 3.5.0
  */
-template <class Request, class Executor>
-class BasicServerReadReactor : private grpc::ServerReadReactor<Request>, public detail::ReactorExecutorBase<Executor>
+template <class RequestT, class Executor>
+class BasicServerReadReactor : private grpc::ServerReadReactor<RequestT>, public detail::ReactorExecutorBase<Executor>
 {
   public:
+    /**
+     * @brief The request message type
+     */
+    using Request = RequestT;
+
     /**
      * @brief Rebind the BasicServerReadReactor to another executor
      */
@@ -217,7 +222,7 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<Request>, public 
         /**
          * @brief The BasicServerReadReactor type when rebound to the specified executor
          */
-        using other = BasicServerReadReactor<Request, OtherExecutor>;
+        using other = BasicServerReadReactor<RequestT, OtherExecutor>;
     };
 
     /**
@@ -226,7 +231,7 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<Request>, public 
      * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
      * behavior.
      */
-    [[nodiscard]] grpc::ServerReadReactor<Request>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerReadReactor<RequestT>* get() noexcept { return this; }
 
     /**
      * @brief Send initial metadata
@@ -257,7 +262,7 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<Request>, public 
      * Initiate the read of a message from the client. The argument must remain valid until the read completes
      * (`wait_for_read()`).
      */
-    void initiate_read(Request& request)
+    void initiate_read(RequestT& request)
     {
         data_.read_.reset();
         this->StartRead(&request);
@@ -386,10 +391,16 @@ using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::Defaul
  *
  * @since 3.5.0
  */
-template <class Response, class Executor>
-class BasicServerWriteReactor : private grpc::ServerWriteReactor<Response>, public detail::ReactorExecutorBase<Executor>
+template <class ResponseT, class Executor>
+class BasicServerWriteReactor : private grpc::ServerWriteReactor<ResponseT>,
+                                public detail::ReactorExecutorBase<Executor>
 {
   public:
+    /**
+     * @brief The response message type
+     */
+    using Response = ResponseT;
+
     /**
      * @brief Rebind the BasicServerWriteReactor to another executor
      */
@@ -399,7 +410,7 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<Response>, publ
         /**
          * @brief The BasicServerWriteReactor type when rebound to the specified executor
          */
-        using other = BasicServerWriteReactor<Response, OtherExecutor>;
+        using other = BasicServerWriteReactor<ResponseT, OtherExecutor>;
     };
 
     /**
@@ -408,7 +419,7 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<Response>, publ
      * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
      * behavior.
      */
-    [[nodiscard]] grpc::ServerWriteReactor<Response>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerWriteReactor<ResponseT>* get() noexcept { return this; }
 
     /**
      * @brief Send initial metadata
@@ -439,7 +450,7 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<Response>, publ
      * Initiate the read of a message from the client. The argument must remain valid until the read completes
      * (`wait_for_write()`).
      */
-    void initiate_write(const Response& response, grpc::WriteOptions options = {})
+    void initiate_write(const ResponseT& response, grpc::WriteOptions options = {})
     {
         data_.write_.reset();
         this->StartWrite(&response, options);
@@ -466,7 +477,7 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<Response>, publ
      * for this rpc to be sent out. The argument must remain valid until the rpc completes (`wait_for_finish()`). Either
      * `initiate_write_and_finish()` or `initiate_finish()` may be called but not both.
      */
-    void initiate_write_and_finish(const Response& response, grpc::Status status, grpc::WriteOptions options = {})
+    void initiate_write_and_finish(const ResponseT& response, grpc::Status status, grpc::WriteOptions options = {})
     {
         data_.state_.set_finish_called();
         this->StartWriteAndFinish(&response, options, static_cast<grpc::Status&&>(status));
@@ -582,11 +593,21 @@ using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::Def
  *
  * @since 3.5.0
  */
-template <class Request, class Response, class Executor>
-class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response>,
+template <class RequestT, class ResponseT, class Executor>
+class BasicServerBidiReactor : private grpc::ServerBidiReactor<RequestT, ResponseT>,
                                public detail::ReactorExecutorBase<Executor>
 {
   public:
+    /**
+     * @brief The request message type
+     */
+    using Request = RequestT;
+
+    /**
+     * @brief The response message type
+     */
+    using Response = ResponseT;
+
     /**
      * @brief Rebind the BasicServerBidiReactor to another executor
      */
@@ -596,7 +617,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response
         /**
          * @brief The BasicServerBidiReactor type when rebound to the specified executor
          */
-        using other = BasicServerBidiReactor<Request, Response, OtherExecutor>;
+        using other = BasicServerBidiReactor<RequestT, ResponseT, OtherExecutor>;
     };
 
     /**
@@ -605,7 +626,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response
      * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
      * behavior.
      */
-    [[nodiscard]] grpc::ServerBidiReactor<Request, Response>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerBidiReactor<RequestT, ResponseT>* get() noexcept { return this; }
 
     /**
      * @brief Send initial metadata
@@ -636,7 +657,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response
      * Initiate the read of a message from the client. The argument must remain valid until the read completes
      * (`wait_for_read()`).
      */
-    void initiate_read(Request& request)
+    void initiate_read(RequestT& request)
     {
         data_.read_.reset();
         this->StartRead(&request);
@@ -662,7 +683,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response
      * Initiate the read of a message from the client. The argument must remain valid until the read completes
      * (`wait_for_write()`).
      */
-    void initiate_write(const Response& response, grpc::WriteOptions options = {})
+    void initiate_write(const ResponseT& response, grpc::WriteOptions options = {})
     {
         data_.write_.reset();
         this->StartWrite(&response, options);
@@ -689,7 +710,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<Request, Response
      * for this rpc to be sent out. The argument must remain valid until the rpc completes (`wait_for_finish()`). Either
      * `initiate_write_and_finish()` or `initiate_finish()` may be called but not both.
      */
-    void initiate_write_and_finish(const Response& response, grpc::Status status, grpc::WriteOptions options = {})
+    void initiate_write_and_finish(const ResponseT& response, grpc::Status status, grpc::WriteOptions options = {})
     {
         data_.state_.set_finish_called();
         this->StartWriteAndFinish(&response, options, static_cast<grpc::Status&&>(status));
