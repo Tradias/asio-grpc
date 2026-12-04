@@ -22,6 +22,8 @@
 #include <agrpc/reactor_ptr.hpp>
 #include <agrpc/server_callback.hpp>
 #include <agrpc/server_callback_coroutine.hpp>
+#include <boost/cobalt/join.hpp>
+#include <boost/cobalt/promise.hpp>
 
 AGRPC_TEST_DOCTEST_SUITE
 
@@ -175,4 +177,120 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine cance
     auto status = rpc->wait_for_finish(asio::use_future).get();
     rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
+}
+
+TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback coroutine")
+{
+    service.server_streaming = [&](grpc::CallbackServerContext*,
+                                   const Request* request) -> grpc::ServerWriteReactor<Response>*
+    {
+        CHECK_EQ(10, request->integer());
+        server_response.set_integer(1);
+        co_await agrpc::initiate_write(server_response);
+        CHECK(co_await agrpc::wait_for_write);
+        server_response.set_integer(2);
+        co_await agrpc::initiate_write(server_response);
+        CHECK(co_await agrpc::wait_for_write);
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    };
+    auto rpc = agrpc::make_reactor<agrpc::ClientReadReactor<Response>>(io_context.get_executor());
+    test::set_default_deadline(rpc->context());
+    client_request.set_integer(10);
+    rpc->start(&test::v1::Test::Stub::async::ServerStreaming, stub->async(), client_request);
+    rpc->initiate_read(client_response);
+    CHECK(rpc->wait_for_read(asio::use_future).get());
+    CHECK_EQ(1, client_response.integer());
+    rpc->initiate_read(client_response);
+    CHECK(rpc->wait_for_read(asio::use_future).get());
+    CHECK_EQ(2, client_response.integer());
+    rpc->initiate_read(client_response);
+    CHECK_FALSE(rpc->wait_for_read(asio::use_future).get());
+    rpc->initiate_read(client_response);
+    CHECK_FALSE(rpc->wait_for_read(asio::use_future).get());
+    auto status = rpc->wait_for_finish(asio::use_future).get();
+    CHECK_EQ(grpc::StatusCode::OK, status.error_code());
+}
+
+template <class Executor, class Function>
+auto co_composed(Executor executor, Function function)
+{
+    return asio::async_initiate<const asio::deferred_t&, void()>(asio::co_composed(function, executor), asio::deferred);
+}
+
+TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback coroutine")
+{
+    bool use_boost_cobalt_join{};
+    SUBCASE("asio_parallel_group") {}
+    SUBCASE("boost_cobalt_join") { use_boost_cobalt_join = true; }
+    service.bidirectional_streaming = [&](grpc::CallbackServerContext*) -> grpc::ServerBidiReactor<Request, Response>*
+    {
+        server_response.set_integer(1);
+        co_await agrpc::initiate_write(server_response);
+        co_await agrpc::initiate_read(server_request);
+
+        if (use_boost_cobalt_join)
+        {
+            auto& reactor = co_await agrpc::get_reactor;
+            boost::cobalt::this_thread::set_executor(io_context.get_executor());
+            co_await boost::cobalt::join(
+                [&]() -> boost::cobalt::promise<void>
+                {
+                    CHECK(co_await reactor.wait_for_write(boost::cobalt::use_op));
+                    server_response.set_integer(2);
+                    reactor.initiate_write(server_response);
+                    CHECK(co_await reactor.wait_for_write(boost::cobalt::use_op));
+                }(),
+                [&]() -> boost::cobalt::promise<void>
+                {
+                    CHECK(co_await reactor.wait_for_read(boost::cobalt::use_op));
+                    CHECK_EQ(10, server_request.integer());
+                    reactor.initiate_read(server_request);
+                    CHECK_FALSE(co_await reactor.wait_for_read(boost::cobalt::use_op));
+                }());
+        }
+        else
+        {
+            auto& reactor = co_await agrpc::get_reactor;
+            co_await asio::experimental::make_parallel_group(
+                co_composed(io_context.get_executor(),
+                            [&](auto state) -> void
+                            {
+                                CHECK(co_await reactor.wait_for_write());
+                                server_response.set_integer(2);
+                                reactor.initiate_write(server_response);
+                                CHECK(co_await reactor.wait_for_write());
+                                co_yield state.complete();
+                            }),
+                co_composed(io_context.get_executor(),
+                            [&](auto state) -> void
+                            {
+                                CHECK(co_await reactor.wait_for_read());
+                                CHECK_EQ(10, server_request.integer());
+                                reactor.initiate_read(server_request);
+                                CHECK_FALSE(co_await reactor.wait_for_read());
+                                co_yield state.complete();
+                            }))
+                .async_wait(asio::experimental::wait_for_all(), asio::deferred);
+        }
+
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    };
+    auto rpc = agrpc::make_reactor<agrpc::ClientBidiReactor<Request, Response>>(io_context.get_executor());
+    test::set_default_deadline(rpc->context());
+    rpc->start(&test::v1::Test::Stub::async::BidirectionalStreaming, stub->async());
+    rpc->initiate_read(client_response);
+    client_request.set_integer(10);
+    rpc->initiate_write(client_request);
+    CHECK(rpc->wait_for_read(asio::use_future).get());
+    CHECK_EQ(1, client_response.integer());
+    rpc->initiate_read(client_response);
+    CHECK(rpc->wait_for_read(asio::use_future).get());
+    CHECK_EQ(2, client_response.integer());
+    rpc->initiate_read(client_response);
+    CHECK(rpc->wait_for_write(asio::use_future).get());
+    rpc->initiate_writes_done();
+    CHECK_FALSE(rpc->wait_for_read(asio::use_future).get());
+    CHECK(rpc->wait_for_writes_done(asio::use_future).get());
+    auto status = rpc->wait_for_finish(asio::use_future).get();
+    CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }

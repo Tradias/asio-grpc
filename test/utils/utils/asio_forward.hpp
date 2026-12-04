@@ -49,6 +49,7 @@
 #endif
 
 #if defined(AGRPC_TEST_ASIO_HAS_CO_AWAIT) && defined(AGRPC_TEST_ASIO_HAS_CANCELLATION_SLOT)
+#include <asio/co_composed.hpp>
 #include <asio/experimental/awaitable_operators.hpp>
 #endif
 
@@ -112,6 +113,7 @@
 #endif
 
 #if defined(AGRPC_TEST_ASIO_HAS_CO_AWAIT) && defined(AGRPC_TEST_ASIO_HAS_CANCELLATION_SLOT)
+#include <boost/asio/co_composed.hpp>
 #include <boost/asio/experimental/awaitable_operators.hpp>
 #endif
 

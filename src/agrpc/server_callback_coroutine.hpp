@@ -43,6 +43,14 @@ template <class Request>
 
 inline constexpr detail::WaitForReadArg wait_for_read{};
 
+template <class Request>
+[[nodiscard]] inline detail::InitiateWriteArg<Request> initiate_write(Request& request) noexcept
+{
+    return {request};
+}
+
+inline constexpr detail::WaitForWriteArg wait_for_write{};
+
 AGRPC_NAMESPACE_END
 
 template <class Service, class Request, class Response>
@@ -56,6 +64,18 @@ template <class Service, class Request, class Response>
 struct std::coroutine_traits<grpc::ServerReadReactor<Request>*, Service, grpc::CallbackServerContext*, Response*>
 {
     using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerReadReactor<Request>>;
+};
+
+template <class Service, class Request, class Response>
+struct std::coroutine_traits<grpc::ServerWriteReactor<Response>*, Service, grpc::CallbackServerContext*, const Request*>
+{
+    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerWriteReactor<Response>>;
+};
+
+template <class Service, class Request, class Response>
+struct std::coroutine_traits<grpc::ServerBidiReactor<Request, Response>*, Service, grpc::CallbackServerContext*>
+{
+    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerBidiReactor<Request, Response>>;
 };
 
 #endif  // AGRPC_AGRPC_SERVER_CALLBACK_COROUTINE_HPP

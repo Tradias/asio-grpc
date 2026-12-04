@@ -69,12 +69,12 @@ class ServerRPC<RequestUnary, TraitsT, Executor>
     static constexpr agrpc::ServerRPCType TYPE = agrpc::ServerRPCType::UNARY;
 
     /**
-     * @brief The response message type
+     * @brief The request message type
      */
     using Request = RequestT;
 
     /**
-     * @brief The request message type
+     * @brief The response message type
      */
     using Response = ResponseT;
 
@@ -249,12 +249,12 @@ class ServerRPC<RequestClientStreaming, TraitsT, Executor>
     static constexpr agrpc::ServerRPCType TYPE = agrpc::ServerRPCType::CLIENT_STREAMING;
 
     /**
-     * @brief The response message type
+     * @brief The request message type
      */
     using Request = RequestT;
 
     /**
-     * @brief The request message type
+     * @brief The response message type
      */
     using Response = ResponseT;
 
@@ -452,12 +452,12 @@ class ServerRPC<RequestServerStreaming, TraitsT, Executor>
     static constexpr agrpc::ServerRPCType TYPE = agrpc::ServerRPCType::SERVER_STREAMING;
 
     /**
-     * @brief The response message type
+     * @brief The request message type
      */
     using Request = RequestT;
 
     /**
-     * @brief The request message type
+     * @brief The response message type
      */
     using Response = ResponseT;
 
@@ -646,12 +646,12 @@ class ServerRPCBidiStreamingBase<ResponderT<ResponseT, RequestT>, TraitsT, Execu
 
   public:
     /**
-     * @brief The response message type
+     * @brief The request message type
      */
     using Request = RequestT;
 
     /**
-     * @brief The request message type
+     * @brief The response message type
      */
     using Response = ResponseT;
 
