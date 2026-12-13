@@ -81,6 +81,8 @@ jobs:
   macos-build:
     name: 'MacOS/26/AppleClang'
     runs-on: macos-26
+    env:
+      VCPKG_FORCE_DOWNLOADED_BINARIES: '1'
 
     steps:
     - uses: actions/checkout@v7
