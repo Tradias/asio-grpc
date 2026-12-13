@@ -78,11 +78,13 @@ TEST_CASE("examples")
         client_program = ASIO_GRPC_EXAMPLE_ASYNC_GENERATOR_CLIENT;
         server_program = ASIO_GRPC_EXAMPLE_ASYNC_GENERATOR_SERVER;
     }
+#ifdef ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API
     SUBCASE("gRPC callback api coroutine")
     {
         client_program = ASIO_GRPC_EXAMPLE_STREAMING_CLIENT;
         server_program = ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API;
     }
+#endif
     boost::asio::io_context io_context{1};
     boost::process::process server{io_context, server_program, args};
     std::this_thread::sleep_for(std::chrono::milliseconds(350));

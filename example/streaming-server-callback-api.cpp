@@ -132,7 +132,7 @@ class ExampleService final : public example::v1::Example::CallbackService
 
         Channel channel{reactor.get_executor(), MAX_BUFFER_SIZE};
 
-        constexpr auto reader = [](auto state, BidiReactor& reactor, Channel& channel) -> void
+        const auto reader = [&](auto state) -> void
         {
             while (true)
             {
@@ -152,8 +152,7 @@ class ExampleService final : public example::v1::Example::CallbackService
             co_yield state.complete();
         };
 
-        constexpr auto writer = [](auto state, BidiReactor& reactor, Channel& channel,
-                                   asio::thread_pool& thread_pool) -> void
+        const auto writer = [&](auto state) -> void
         {
             bool ok{true};
             while (ok)
@@ -165,7 +164,7 @@ class ExampleService final : public example::v1::Example::CallbackService
                     break;
                 }
                 // In this example we switch to the thread_pool to compute the response.
-                co_await asio::post(asio::bind_executor(thread_pool, asio::deferred));
+                co_await asio::post(asio::bind_executor(thread_pool_, asio::deferred));
 
                 // Compute the response.
                 example::v1::Response response;
@@ -180,9 +179,8 @@ class ExampleService final : public example::v1::Example::CallbackService
         };
 
         const auto [completion_order, ok] =
-            co_await asio::experimental::make_parallel_group(
-                co_composed<void()>(reactor, reader, std::ref(reactor), std::ref(channel)),
-                co_composed<void(bool)>(reactor, writer, std::ref(reactor), std::ref(channel), std::ref(thread_pool_)))
+            co_await asio::experimental::make_parallel_group(co_composed<void()>(reactor, reader),
+                                                             co_composed<void(bool)>(reactor, writer))
                 .async_wait(asio::experimental::wait_for_all(), asio::deferred);
 
         if (!ok)
