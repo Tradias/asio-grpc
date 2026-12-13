@@ -96,6 +96,8 @@ jobs:
 
     - name: Add NuGet sources
       shell: pwsh
+      env:
+        VCPKG_FORCE_SYSTEM_BINARIES: '0'
       run: |
         ${{ env.VCPKG_ROOT }}/vcpkg fetch nuget
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
