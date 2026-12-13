@@ -96,9 +96,8 @@ jobs:
 
     - name: Add NuGet sources
       shell: pwsh
-      env:
-        VCPKG_FORCE_SYSTEM_BINARIES: '0'
       run: |
+        Remove-Item Env:VCPKG_FORCE_SYSTEM_BINARIES -ErrorAction SilentlyContinue
         ${{ env.VCPKG_ROOT }}/vcpkg fetch nuget
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
           sources add `
