@@ -21,7 +21,7 @@ namespace asio = boost::asio;
 struct ExampleService final : example::v1::Example::CallbackService
 {
     /* [server-rpc-unary-callback-coroutine] */
-    grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext* context, const example::v1::Request*,
+    grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext*, const example::v1::Request*,
                                     example::v1::Response* response) override
     {
         agrpc::ServerUnaryReactor& reactor = co_await agrpc::get_reactor;

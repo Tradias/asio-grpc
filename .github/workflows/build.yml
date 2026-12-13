@@ -18,6 +18,7 @@ permissions:
   contents: read
   actions: read
   checks: write
+  packages: write
 
 env:
   VCPKG_VERSION: '504152f3f2a9fc3290c4214d05ff641be2c9b4c1'
@@ -52,9 +53,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         .$(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Run CMake
@@ -69,7 +70,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/windows@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'Windows tests'
         files: 'build/junit.xml'
@@ -78,8 +79,8 @@ jobs:
 
   # region: macos
   macos-build:
-    name: 'MacOS/15/AppleClang'
-    runs-on: macos-15-intel
+    name: 'MacOS/26/AppleClang'
+    runs-on: macos-26-intel
 
     steps:
     - uses: actions/checkout@v7
@@ -103,9 +104,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Run CMake
@@ -118,7 +119,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/macos@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'MacOS latest tests'
         files: 'build/junit.xml'
@@ -165,9 +166,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Run vcpkg
@@ -189,7 +190,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/linux@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'GCC 10 tests'
         files: 'build/junit.xml'
@@ -235,9 +236,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Set env
@@ -253,7 +254,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/linux@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'GCC latest tests'
         files: 'build/junit.xml'
@@ -315,9 +316,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Set env
@@ -335,7 +336,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/linux@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'Clang 13 tests'
         files: 'build/junit.xml'
@@ -350,6 +351,7 @@ jobs:
       contents: write
       actions: read
       checks: write
+      packages: write
 
     steps:
     - name: Install dot for doxygen, libc++ and mono
@@ -373,9 +375,9 @@ jobs:
           -StorePasswordInClearText `
           -Name GitHubPackages `
           -UserName "${{ env.USERNAME }}" `
-          -Password "${{ secrets.GH_PACKAGES_TOKEN }}"
+          -Password "${{ secrets.GITHUB_TOKEN }}"
         mono $(${{ env.VCPKG_ROOT }}/vcpkg fetch nuget) `
-          setapikey "${{ secrets.GH_PACKAGES_TOKEN }}" `
+          setapikey "${{ secrets.GITHUB_TOKEN }}" `
           -Source "${{ env.FEED_URL }}"
 
     - name: Download doxygen
@@ -409,7 +411,7 @@ jobs:
 
     - name: Create test report
       uses: EnricoMi/publish-unit-test-result-action/linux@v2
-      if: success() || failure()
+      if: failure()
       with:
         check_name: 'Clang latest tests'
         files: 'build/junit.xml'
