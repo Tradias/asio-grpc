@@ -61,6 +61,11 @@ if(ASIO_GRPC_BOOST_ASIO_HAS_CO_AWAIT AND ASIO_GRPC_ENABLE_CPP20_TESTS_AND_EXAMPL
     asio_grpc_add_example(streaming-server "20")
     target_link_libraries(asio-grpc-example-streaming-server PRIVATE asio-grpc::asio-grpc)
 
+    if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
+        asio_grpc_add_example(streaming-server-callback-api "20")
+        target_link_libraries(asio-grpc-example-streaming-server-callback-api PRIVATE asio-grpc::asio-grpc)
+    endif()
+
     asio_grpc_add_example(share-io-context-client "20")
     target_link_libraries(asio-grpc-example-share-io-context-client PRIVATE asio-grpc::asio-grpc)
 

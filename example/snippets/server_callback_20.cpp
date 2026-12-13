@@ -1,0 +1,52 @@
+// Copyright 2026 Dennis Hezel
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#include "example/v1/example.grpc.pb.h"
+
+#include <agrpc/server_callback_coroutine.hpp>
+
+namespace asio = boost::asio;
+
+struct ExampleService final : example::v1::Example::CallbackService
+{
+    /* [server-rpc-unary-callback-coroutine] */
+    grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext* context, const example::v1::Request*,
+                                    example::v1::Response* response) override
+    {
+        agrpc::ServerUnaryReactor& reactor = co_await agrpc::get_reactor;
+        response->set_integer(42);
+        reactor.initiate_finish(grpc::Status::OK);
+        const bool ok = co_await reactor.wait_for_finish();
+        if (!ok)
+        {
+            // client disconnected before receiving response
+        }
+    }
+    /* [server-rpc-unary-callback-coroutine] */
+
+    /* [server-rpc-client-streaming-callback-coroutine] */
+    grpc::ServerReadReactor<example::v1::Request>* ClientStreaming(grpc::CallbackServerContext*,
+                                                                   example::v1::Response* response) override
+    {
+        example::v1::Request request;
+        co_await agrpc::initiate_read(request);
+        while (co_await agrpc::wait_for_read)
+        {
+            response->set_integer(response->integer() + request.integer());
+            co_await agrpc::initiate_read(request);
+        }
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    }
+    /* [server-rpc-client-streaming-callback-coroutine] */
+};

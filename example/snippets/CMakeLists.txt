@@ -32,6 +32,10 @@ if(ASIO_GRPC_BOOST_ASIO_HAS_CO_AWAIT AND ASIO_GRPC_ENABLE_CPP20_TESTS_AND_EXAMPL
         "server_callback.cpp"
         "server_rpc.cpp"
         "io_context.cpp")
+    if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
+        target_sources(asio-grpc-documentation-boost-asio PRIVATE "server_callback_20.cpp")
+    endif()
+
     target_link_libraries(asio-grpc-documentation-boost-asio PRIVATE asio-grpc::asio-grpc)
 
     asio_grpc_add_documentation(asio-grpc-documentation-unifex "unifex_client.cpp" "unifex_server.cpp")

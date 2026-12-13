@@ -105,7 +105,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine read/send_initia
     service.unary = [&](grpc::CallbackServerContext* context, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
         context->AddInitialMetadata("test", test::to_string(context->client_metadata().find("test")->second));
-        co_await agrpc::initiate_send_initial_metadata;
+        co_await agrpc::initiate_send_initial_metadata();
         bool ok = co_await agrpc::wait_for_send_initial_metadata;
         send_ok.set_value(ok);
         server_done();

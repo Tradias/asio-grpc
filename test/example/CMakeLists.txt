@@ -42,6 +42,10 @@ add_dependencies(
     asio-grpc-example-unifex-client
     asio-grpc-example-unifex-server)
 
+if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
+    add_dependencies(asio-grpc-test-examples asio-grpc-example-streaming-server-callback-api)
+endif()
+
 set(ASIO_GRPC_TEMP_DIR "${CMAKE_CURRENT_BINARY_DIR}/temp")
 file(MAKE_DIRECTORY "${ASIO_GRPC_TEMP_DIR}")
 
@@ -68,6 +72,14 @@ target_compile_definitions(
         "ASIO_GRPC_EXAMPLE_MULTI_THREADED_ALTERNATIVE_SERVER=\"$<TARGET_FILE:asio-grpc-example-multi-threaded-alternative-server>\""
         "ASIO_GRPC_EXAMPLE_UNIFEX_CLIENT=\"$<TARGET_FILE:asio-grpc-example-unifex-client>\""
         "ASIO_GRPC_EXAMPLE_UNIFEX_SERVER=\"$<TARGET_FILE:asio-grpc-example-unifex-server>\"")
+
+if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
+    target_compile_definitions(
+        asio-grpc-test-examples
+        PRIVATE
+            "ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API=\"$<TARGET_FILE:asio-grpc-example-streaming-server-callback-api>\""
+    )
+endif()
 
 if(ASIO_GRPC_DISCOVER_TESTS)
     doctest_discover_tests(asio-grpc-test-examples)

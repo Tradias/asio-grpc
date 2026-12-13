@@ -22,33 +22,156 @@
 
 AGRPC_NAMESPACE_BEGIN()
 
+/**
+ * @brief (experimental) Get underlying reactor within callback coroutine
+ *
+ * Returns the reactor associated with the current rpc when awaiting within a callback coroutine.
+ *
+ * Example:
+ *
+ * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ *
+ * @since 3.8.0
+ */
 inline constexpr detail::GetReactorArg get_reactor{};
 
-inline constexpr detail::InitiateSendInitialMetadataArg initiate_send_initial_metadata{};
+/**
+ * @brief (experimental) Initiate sending of initial metadata within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `(co_await
+ * agrpc::get_reactor).initiate_send_initial_metadata()`.
+ *
+ * @see BasicServerUnaryReactor::initiate_send_initial_metadata
+ *
+ * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ *
+ * @since 3.8.0
+ */
+[[nodiscard]] constexpr detail::InitiateSendInitialMetadataArg initiate_send_initial_metadata() noexcept { return {}; }
 
+/**
+ * @brief (experimental) Wait for sending initial metadata within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `co_await (co_await
+ * agrpc::get_reactor).wait_for_send_initial_metadata()`.
+ *
+ * @see BasicServerUnaryReactor::wait_for_send_initial_metadata
+ *
+ * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ *
+ * **Per-Operation Cancellation**
+ *
+ * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @since 3.8.0
+ */
 inline constexpr detail::WaitForSendInitialMetadataArg wait_for_send_initial_metadata{};
 
-inline constexpr detail::WaitForFinishArg wait_for_finish{};
-
+/**
+ * @brief (experimental) Initiate finishing of rpc within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `(co_await
+ * agrpc::get_reactor).initiate_finish(std::move(status))`.
+ *
+ * @see BasicServerUnaryReactor::initiate_finish
+ *
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
+ *
+ * @since 3.8.0
+ */
 [[nodiscard]] inline detail::InitiateFinishArg initiate_finish(grpc::Status status) noexcept
 {
     return {std::move(status)};
 }
 
+/**
+ * @brief (experimental) Wait for finish within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `co_await (co_await
+ * agrpc::get_reactor).wait_for_finish()`.
+ *
+ * @see BasicServerUnaryReactor::wait_for_finish
+ *
+ * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ *
+ * **Per-Operation Cancellation**
+ *
+ * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @since 3.8.0
+ */
+inline constexpr detail::WaitForFinishArg wait_for_finish{};
+
+/**
+ * @brief (experimental) Initiate reading a message within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `(co_await
+ * agrpc::get_reactor).initiate_read(request)`.
+ *
+ * @see BasicServerReadReactor::initiate_read
+ *
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
+ *
+ * @since 3.8.0
+ */
 template <class Request>
 [[nodiscard]] inline detail::InitiateReadArg<Request> initiate_read(Request& request) noexcept
 {
     return {request};
 }
 
+/**
+ * @brief (experimental) Wait for read within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `co_await (co_await
+ * agrpc::get_reactor).wait_for_read()`.
+ *
+ * @see BasicServerReadReactor::wait_for_read
+ *
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
+ *
+ * **Per-Operation Cancellation**
+ *
+ * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @since 3.8.0
+ */
 inline constexpr detail::WaitForReadArg wait_for_read{};
 
-template <class Request>
-[[nodiscard]] inline detail::InitiateWriteArg<Request> initiate_write(Request& request) noexcept
+/**
+ * @brief (experimental) Initiate writing a message within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `(co_await
+ * agrpc::get_reactor).initiate_write(response)`.
+ *
+ * @see BasicServerWriteReactor::initiate_write
+ *
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
+ *
+ * @since 3.8.0
+ */
+template <class Response>
+[[nodiscard]] inline detail::InitiateWriteArg<Response> initiate_write(Response& response) noexcept
 {
-    return {request};
+    return {response};
 }
 
+/**
+ * @brief (experimental) Wait for write within callback coroutine
+ *
+ * When awaited within a callback coroutine effectively performs `co_await (co_await
+ * agrpc::get_reactor).wait_for_write()`.
+ *
+ * @see BasicServerWriteReactor::wait_for_write
+ *
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
+ *
+ * **Per-Operation Cancellation**
+ *
+ * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @since 3.8.0
+ */
 inline constexpr detail::WaitForWriteArg wait_for_write{};
 
 AGRPC_NAMESPACE_END
