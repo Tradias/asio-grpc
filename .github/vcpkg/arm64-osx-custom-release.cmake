@@ -8,5 +8,5 @@ set(VCPKG_BUILD_TYPE release)
 
 if(PORT MATCHES "(boost-cobalt)")
     set(VCPKG_C_FLAGS "-DBOOST_COBALT_NO_PMR")
-    set(VCPKG_CXX_FLAGS "-BOOST_COBALT_NO_PMR")
+    set(VCPKG_CXX_FLAGS "-DBOOST_COBALT_NO_PMR")
 endif()
