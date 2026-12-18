@@ -154,7 +154,7 @@ using BidiStreamingRPC = agrpc::ServerRPC<&ExampleService::RequestBidirectionalS
 
 using Channel = asio::experimental::channel<void(boost::system::error_code, example::v1::Request)>;
 
-// This function will read one requests from the client at a time. Note that gRPC only allows calling agrpc::read after
+// This function will read one requests from the client at a time. Note that gRPC only allows calling read after
 // a previous read has completed.
 asio::awaitable<void> reader(BidiStreamingRPC& rpc, Channel& channel)
 {

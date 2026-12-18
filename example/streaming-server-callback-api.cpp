@@ -16,7 +16,9 @@
 #include "example/v1/example_ext.grpc.pb.h"
 #include "helper.hpp"
 
+#include <agrpc/read.hpp>
 #include <agrpc/server_callback_coroutine.hpp>
+#include <agrpc/write.hpp>
 #include <boost/asio/as_tuple.hpp>
 #include <boost/asio/bind_executor.hpp>
 #include <boost/asio/co_composed.hpp>
@@ -137,8 +139,7 @@ class ExampleService final : public example::v1::Example::CallbackService
             while (true)
             {
                 example::v1::Request request;
-                reactor.initiate_read(request);
-                if (!co_await reactor.wait_for_read())
+                if (!co_await agrpc::read(reactor, request))
                 {
                     // Client is done writing.
                     break;
@@ -172,8 +173,7 @@ class ExampleService final : public example::v1::Example::CallbackService
 
                 // initiate_write() / wait_for_write() is thread-safe so we can interact
                 // with it from the thread_pool.
-                reactor.initiate_write(response);
-                ok = co_await reactor.wait_for_write();
+                ok = co_await agrpc::write(reactor, response);
             }
             co_yield state.complete(ok);
         };

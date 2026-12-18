@@ -43,5 +43,6 @@
 #include <agrpc/test.hpp>
 #include <agrpc/use_sender.hpp>
 #include <agrpc/waiter.hpp>
+#include <agrpc/write.hpp>
 
 #endif  // AGRPC_AGRPC_ASIO_GRPC_HPP

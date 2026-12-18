@@ -16,6 +16,7 @@
 #define AGRPC_AGRPC_READ_HPP
 
 #include <agrpc/detail/default_completion_token.hpp>
+#include <agrpc/detail/forward.hpp>
 #include <agrpc/grpc_executor.hpp>
 
 #include <agrpc/detail/config.hpp>
@@ -25,7 +26,7 @@ AGRPC_NAMESPACE_BEGIN()
 namespace detail
 {
 /**
- * @brief Server/ClientRPC.read in form of a function object
+ * @brief Server/ClientRPC and Reactor reading in form of a function object
  */
 struct ReadFn
 {
@@ -47,7 +48,7 @@ struct ReadFn
     }
 
     /**
-     * @brief Read from a Client
+     * @brief Read from a ClientRPC
      *
      * Equivalent to performing `rpc.read(response, token)`.
      *
@@ -61,14 +62,76 @@ struct ReadFn
     {
         return rpc.read(response, static_cast<CompletionToken&&>(token));
     }
+
+    /**
+     * @brief Read from a ServerReadReactor
+     *
+     * Equivalent to performing `reactor.initiate_read(request)` followed by `reactor.wait_for_read(token)`
+     *
+     * @since 3.8.0
+     */
+    template <class Request, class Executor, class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
+    decltype(auto) operator()(agrpc::BasicServerReadReactor<Request, Executor>& reactor, Request& request,
+                              CompletionToken&& token = CompletionToken{}) const
+    {
+        reactor.initiate_read(request);
+        return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
+    }
+
+    /**
+     * @brief Read from a ServerBidiReactor
+     *
+     * Equivalent to performing `reactor.initiate_read(request)` followed by `reactor.wait_for_read(token)`
+     *
+     * @since 3.8.0
+     */
+    template <class Request, class Response, class Executor,
+              class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
+    decltype(auto) operator()(agrpc::BasicServerBidiReactor<Request, Response, Executor>& reactor, Request& request,
+                              CompletionToken&& token = CompletionToken{}) const
+    {
+        reactor.initiate_read(request);
+        return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
+    }
+
+    /**
+     * @brief Read from a ClientReadReactor
+     *
+     * Equivalent to performing `reactor.initiate_read(response)` followed by `reactor.wait_for_read(token)`
+     *
+     * @since 3.8.0
+     */
+    template <class Response, class Executor, class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
+    decltype(auto) operator()(agrpc::BasicClientReadReactor<Response, Executor>& reactor, Response& response,
+                              CompletionToken&& token = CompletionToken{}) const
+    {
+        reactor.initiate_read(response);
+        return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
+    }
+
+    /**
+     * @brief Read from a ClientBidiReactor
+     *
+     * Equivalent to performing `reactor.initiate_read(response)` followed by `reactor.wait_for_read(token)`
+     *
+     * @since 3.8.0
+     */
+    template <class Request, class Response, class Executor,
+              class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
+    decltype(auto) operator()(agrpc::BasicClientBidiReactor<Request, Response, Executor>& reactor, Response& response,
+                              CompletionToken&& token = CompletionToken{}) const
+    {
+        reactor.initiate_read(response);
+        return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
+    }
 };
 }  // namespace detail
 
 /**
- * @brief Read from a streaming RPC
+ * @brief Read from a streaming rpc
  *
  * @link detail::ReadFn
- * Client and server-side function to read from streaming RPCs.
+ * Client and server-side function to read from streaming rpcs.
  * @endlink
  */
 inline constexpr detail::ReadFn read{};

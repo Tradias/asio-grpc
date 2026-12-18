@@ -19,7 +19,9 @@
 
 #include <agrpc/client_callback.hpp>
 #include <agrpc/reactor_ptr.hpp>
+#include <agrpc/read.hpp>
 #include <agrpc/server_callback.hpp>
+#include <agrpc/write.hpp>
 
 using ServerCallbackTest = test::ServerCallbackTest;
 
@@ -193,14 +195,13 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr")
             {
                 CHECK(ok);
                 CHECK_EQ(1, server_request.integer());
-                rpc.initiate_read(server_request);
-                rpc.wait_for_read(
-                    [&, ptr = std::move(ptr)](auto&&, bool ok)
-                    {
-                        CHECK(ok);
-                        CHECK_EQ(2, server_request.integer());
-                        rpc.initiate_finish(grpc::Status::OK);
-                    });
+                agrpc::read(rpc, server_request,
+                            [&, ptr = std::move(ptr)](auto&&, bool ok)
+                            {
+                                CHECK(ok);
+                                CHECK_EQ(2, server_request.integer());
+                                rpc.initiate_finish(grpc::Status::OK);
+                            });
             });
         return rpc.get();
     };
@@ -211,8 +212,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr")
     rpc->initiate_write(client_request);
     CHECK(rpc->wait_for_write(asio::use_future).get());
     client_request.set_integer(2);
-    rpc->initiate_write(client_request);
-    CHECK(rpc->wait_for_write(asio::use_future).get());
+    CHECK(agrpc::write(*rpc, client_request, grpc::WriteOptions{}, asio::use_future).get());
     auto status = rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }
@@ -271,8 +271,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr cancel afte
     CHECK(rpc->wait_for_write(asio::use_future).get());
     wait_for_server_done();
     rpc->context().TryCancel();
-    rpc->initiate_write(client_request);
-    CHECK_FALSE(rpc->wait_for_write(asio::use_future).get());
+    CHECK_FALSE(agrpc::write(*rpc, client_request, asio::use_future).get());
     auto status = rpc->wait_for_finish(asio::use_future).get();
     rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::CANCELLED, status.error_code());
@@ -293,13 +292,12 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback ptr")
             {
                 CHECK(ok);
                 server_response.set_integer(2);
-                rpc.initiate_write(server_response);
-                rpc.wait_for_write(
-                    [&, ptr = std::move(ptr)](auto&&, bool ok)
-                    {
-                        CHECK(ok);
-                        rpc.initiate_finish(grpc::Status::OK);
-                    });
+                agrpc::write(rpc, server_response,
+                             [&, ptr = std::move(ptr)](auto&&, bool ok)
+                             {
+                                 CHECK(ok);
+                                 rpc.initiate_finish(grpc::Status::OK);
+                             });
             });
         return rpc.get();
     };
@@ -335,25 +333,23 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback ptr")
             {
                 CHECK(ok);
                 server_response.set_integer(2);
-                rpc.initiate_write(server_response);
-                rpc.wait_for_write(
-                    [&, ptr](auto&&, bool ok)
-                    {
-                        CHECK(ok);
-                    });
+                agrpc::write(rpc, server_response,
+                             [&, ptr](auto&&, bool ok)
+                             {
+                                 CHECK(ok);
+                             });
             });
         rpc.wait_for_read(
             [&, ptr](auto&&, bool ok)
             {
                 CHECK(ok);
                 CHECK_EQ(10, server_request.integer());
-                rpc.initiate_read(server_request);
-                rpc.wait_for_read(
-                    [&, ptr](auto&&, bool ok)
-                    {
-                        CHECK_FALSE(ok);
-                        rpc.initiate_finish(grpc::Status::OK);
-                    });
+                agrpc::read(rpc, server_request,
+                            [&, ptr](auto&&, bool ok)
+                            {
+                                CHECK_FALSE(ok);
+                                rpc.initiate_finish(grpc::Status::OK);
+                            });
             });
         return rpc.get();
     };
@@ -365,8 +361,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback ptr")
     rpc->initiate_write(client_request);
     CHECK(rpc->wait_for_read(asio::use_future).get());
     CHECK_EQ(1, client_response.integer());
-    rpc->initiate_read(client_response);
-    CHECK(rpc->wait_for_read(asio::use_future).get());
+    CHECK(agrpc::read(*rpc, client_response, asio::use_future).get());
     CHECK_EQ(2, client_response.integer());
     rpc->initiate_read(client_response);
     CHECK(rpc->wait_for_write(asio::use_future).get());
