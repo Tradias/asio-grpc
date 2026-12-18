@@ -64,22 +64,22 @@ struct ReadFn
     }
 
     /**
-     * @brief Read from a ServerReadReactor
+     * @brief (experimental) Read from a BasicServerReadReactor
      *
      * Equivalent to performing `reactor.initiate_read(request)` followed by `reactor.wait_for_read(token)`
      *
      * @since 3.8.0
      */
     template <class Request, class Executor, class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicServerReadReactor<Request, Executor>& reactor, Request& request,
+    decltype(auto) operator()(agrpc::BasicServerReadReactor<Request, Executor>& reactor, Request& req,
                               CompletionToken&& token = CompletionToken{}) const
     {
-        reactor.initiate_read(request);
+        reactor.initiate_read(req);
         return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
     }
 
     /**
-     * @brief Read from a ServerBidiReactor
+     * @brief (experimental) Read from a BasicServerBidiReactor
      *
      * Equivalent to performing `reactor.initiate_read(request)` followed by `reactor.wait_for_read(token)`
      *
@@ -87,15 +87,15 @@ struct ReadFn
      */
     template <class Request, class Response, class Executor,
               class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicServerBidiReactor<Request, Response, Executor>& reactor, Request& request,
+    decltype(auto) operator()(agrpc::BasicServerBidiReactor<Request, Response, Executor>& reactor, Request& req,
                               CompletionToken&& token = CompletionToken{}) const
     {
-        reactor.initiate_read(request);
+        reactor.initiate_read(req);
         return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
     }
 
     /**
-     * @brief Read from a ClientReadReactor
+     * @brief (experimental) Read from a BasicClientReadReactor
      *
      * Equivalent to performing `reactor.initiate_read(response)` followed by `reactor.wait_for_read(token)`
      *
@@ -110,7 +110,7 @@ struct ReadFn
     }
 
     /**
-     * @brief Read from a ClientBidiReactor
+     * @brief (experimental) Read from a BasicClientBidiReactor
      *
      * Equivalent to performing `reactor.initiate_read(response)` followed by `reactor.wait_for_read(token)`
      *
@@ -123,6 +123,22 @@ struct ReadFn
     {
         reactor.initiate_read(response);
         return reactor.wait_for_read(static_cast<CompletionToken&&>(token));
+    }
+
+    /**
+     * @brief (experimental) Read from a streaming rpc within a callback coroutine
+     *
+     * When awaited within a callback coroutine effectively performs `co_await initiate_read(request)` followed up
+     * `co_await wait_for_read`.
+     *
+     * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine-short
+     *
+     * @since 3.8.0
+     */
+    template <class Request>
+    detail::ReadArg<Request> operator()(Request& request) const noexcept
+    {
+        return {request};
     }
 };
 }  // namespace detail

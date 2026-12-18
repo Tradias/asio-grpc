@@ -199,6 +199,12 @@ class RefCountedClientReactor;
 
 template <class Reactor>
 class ServerReactorPromiseType;
+
+template <class Request>
+struct ReadArg;
+
+template <class Request>
+struct WriteArg;
 }
 
 AGRPC_NAMESPACE_END

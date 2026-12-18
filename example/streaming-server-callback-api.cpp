@@ -88,8 +88,7 @@ class ExampleService final : public example::v1::Example::CallbackService
         {
             example::v1::Request request;
             // Read from the client stream until the client has signaled `writes_done`.
-            co_await agrpc::initiate_read(request);
-            read_ok = co_await agrpc::wait_for_read;
+            read_ok = co_await agrpc::read(request);
         } while (read_ok);
 
         response->set_integer(42);
@@ -108,8 +107,7 @@ class ExampleService final : public example::v1::Example::CallbackService
         response.set_integer(request->integer());
         while (true)
         {
-            co_await agrpc::initiate_write(response);
-            if (!co_await agrpc::wait_for_write || response.integer() <= 0)
+            if (!co_await agrpc::write(response) || response.integer() <= 0)
             {
                 break;
             }

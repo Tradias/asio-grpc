@@ -20,8 +20,10 @@
 
 #include <agrpc/client_callback.hpp>
 #include <agrpc/reactor_ptr.hpp>
+#include <agrpc/read.hpp>
 #include <agrpc/server_callback.hpp>
 #include <agrpc/server_callback_coroutine.hpp>
+#include <agrpc/write.hpp>
 #include <boost/cobalt/join.hpp>
 #include <boost/cobalt/promise.hpp>
 
@@ -132,8 +134,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine")
         bool ok = co_await reactor.wait_for_read(asio::deferred);
         CHECK(ok);
         CHECK_EQ(1, server_request.integer());
-        reactor.initiate_read(server_request);
-        ok = co_await reactor.wait_for_read(asio::deferred);
+        ok = co_await agrpc::read(reactor, server_request, asio::deferred);
         CHECK(ok);
         CHECK_EQ(2, server_request.integer());
         reactor.initiate_finish(grpc::Status::OK);
@@ -160,8 +161,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine cance
         server_done();
         CHECK(ok);
         CHECK_EQ(1, server_request.integer());
-        co_await agrpc::initiate_read(server_request);
-        ok = co_await agrpc::wait_for_read;
+        ok = co_await agrpc::read(server_request);
         CHECK_FALSE(ok);
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientWriteReactor<Request>>(io_context.get_executor());
@@ -189,8 +189,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback coroutine")
         co_await agrpc::initiate_write(server_response);
         CHECK(co_await agrpc::wait_for_write);
         server_response.set_integer(2);
-        co_await agrpc::initiate_write(server_response);
-        CHECK(co_await agrpc::wait_for_write);
+        CHECK(co_await agrpc::write(server_response));
         co_await agrpc::initiate_finish(grpc::Status::OK);
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientReadReactor<Response>>(io_context.get_executor());

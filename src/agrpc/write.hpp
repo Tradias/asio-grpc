@@ -26,12 +26,12 @@ AGRPC_NAMESPACE_BEGIN()
 namespace detail
 {
 /**
- * @brief Server/ClientRPC and Reactor writing in form of a function object
+ * @brief (experimental) Reactor writing in form of a function object
  */
 struct WriteFn
 {
     /**
-     * @brief Write to a ServerWriteReactor
+     * @brief (experimental) Write to a BasicServerWriteReactor
      *
      * Equivalent to performing `reactor.initiate_write(response, options)` followed by `reactor.wait_for_write(token)`
      *
@@ -46,7 +46,7 @@ struct WriteFn
     }
 
     /**
-     * @brief Write to a ServerWriteReactor (default WriteOptions)
+     * @brief (experimental) Write to a BasicServerWriteReactor (default WriteOptions)
      *
      * Equivalent to performing `reactor.initiate_write(response)` followed by `reactor.wait_for_write(token)`
      *
@@ -60,7 +60,7 @@ struct WriteFn
     }
 
     /**
-     * @brief Write to a ServerBidiReactor
+     * @brief (experimental) Write to a BasicServerBidiReactor
      *
      * Equivalent to performing `reactor.initiate_write(response, options)` followed by `reactor.wait_for_write(token)`
      *
@@ -77,7 +77,7 @@ struct WriteFn
     }
 
     /**
-     * @brief Write to a ServerBidiReactor (default WriteOptions)
+     * @brief (experimental) Write to a BasicServerBidiReactor (default WriteOptions)
      *
      * Equivalent to performing `reactor.initiate_write(response)` followed by `reactor.wait_for_write(token)`
      *
@@ -92,36 +92,36 @@ struct WriteFn
     }
 
     /**
-     * @brief Write to a ClientWriteReactor
+     * @brief (experimental) Write to a ClientWriteReactor
      *
      * Equivalent to performing `reactor.initiate_write(request, options)` followed by `reactor.wait_for_write(token)`
      *
      * @since 3.8.0
      */
     template <class Request, class Executor, class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicClientWriteReactor<Request, Executor>& reactor, const Request& request,
+    decltype(auto) operator()(agrpc::BasicClientWriteReactor<Request, Executor>& reactor, const Request& req,
                               grpc::WriteOptions options, CompletionToken&& token = CompletionToken{}) const
     {
-        reactor.initiate_write(request, options);
+        reactor.initiate_write(req, options);
         return reactor.wait_for_write(static_cast<CompletionToken&&>(token));
     }
 
     /**
-     * @brief Write to a ClientWriteReactor (default WriteOptions)
+     * @brief (experimental) Write to a BasicClientWriteReactor (default WriteOptions)
      *
      * Equivalent to performing `reactor.initiate_write(request)` followed by `reactor.wait_for_write(token)`
      *
      * @since 3.8.0
      */
     template <class Request, class Executor, class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicClientWriteReactor<Request, Executor>& reactor, const Request& request,
+    decltype(auto) operator()(agrpc::BasicClientWriteReactor<Request, Executor>& reactor, const Request& req,
                               CompletionToken&& token = CompletionToken{}) const
     {
-        return (*this)(reactor, request, grpc::WriteOptions{}, static_cast<CompletionToken&&>(token));
+        return (*this)(reactor, req, grpc::WriteOptions{}, static_cast<CompletionToken&&>(token));
     }
 
     /**
-     * @brief Write to a ClientBidiReactor
+     * @brief (experimental) Write to a BasicClientBidiReactor
      *
      * Equivalent to performing `reactor.initiate_write(request, options)` followed by `reactor.wait_for_write(token)`
      *
@@ -129,16 +129,15 @@ struct WriteFn
      */
     template <class Request, class Response, class Executor,
               class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicClientBidiReactor<Request, Response, Executor>& reactor,
-                              const Request& request, grpc::WriteOptions options,
-                              CompletionToken&& token = CompletionToken{}) const
+    decltype(auto) operator()(agrpc::BasicClientBidiReactor<Request, Response, Executor>& reactor, const Request& req,
+                              grpc::WriteOptions options, CompletionToken&& token = CompletionToken{}) const
     {
-        reactor.initiate_write(request, options);
+        reactor.initiate_write(req, options);
         return reactor.wait_for_write(static_cast<CompletionToken&&>(token));
     }
 
     /**
-     * @brief Write to a ClientBidiReactor (default WriteOptions)
+     * @brief (experimental) Write to a BasicClientBidiReactor (default WriteOptions)
      *
      * Equivalent to performing `reactor.initiate_write(request)` followed by `reactor.wait_for_write(token)`
      *
@@ -146,16 +145,32 @@ struct WriteFn
      */
     template <class Request, class Response, class Executor,
               class CompletionToken = detail::DefaultCompletionTokenT<Executor>>
-    decltype(auto) operator()(agrpc::BasicClientBidiReactor<Request, Response, Executor>& reactor,
-                              const Request& request, CompletionToken&& token = CompletionToken{}) const
+    decltype(auto) operator()(agrpc::BasicClientBidiReactor<Request, Response, Executor>& reactor, const Request& req,
+                              CompletionToken&& token = CompletionToken{}) const
     {
-        return (*this)(reactor, request, grpc::WriteOptions{}, static_cast<CompletionToken&&>(token));
+        return (*this)(reactor, req, grpc::WriteOptions{}, static_cast<CompletionToken&&>(token));
+    }
+
+    /**
+     * @brief (experimental) Write to a streaming rpc within a callback coroutine
+     *
+     * When awaited within a callback coroutine effectively performs `co_await initiate_write(response)` followed up
+     * `co_await wait_for_write`.
+     *
+     * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine-short
+     *
+     * @since 3.8.0
+     */
+    template <class Response>
+    detail::WriteArg<Response> operator()(Response& response) const noexcept
+    {
+        return {response};
     }
 };
 }  // namespace detail
 
 /**
- * @brief Write to a streaming rpcs
+ * @brief (experimental) Write to a streaming rpc
  *
  * @link detail::WriteFn
  * Client and server-side function to write to streaming rpcs.

@@ -14,6 +14,7 @@
 
 #include "example/v1/example.grpc.pb.h"
 
+#include <agrpc/read.hpp>
 #include <agrpc/server_callback_coroutine.hpp>
 
 namespace asio = boost::asio;
@@ -49,4 +50,20 @@ struct ExampleService final : example::v1::Example::CallbackService
         co_await agrpc::initiate_finish(grpc::Status::OK);
     }
     /* [server-rpc-client-streaming-callback-coroutine] */
+};
+
+struct ExampleService2 final : example::v1::Example::CallbackService
+{
+    /* [server-rpc-client-streaming-callback-coroutine-short] */
+    grpc::ServerReadReactor<example::v1::Request>* ClientStreaming(grpc::CallbackServerContext*,
+                                                                   example::v1::Response* response) override
+    {
+        example::v1::Request request;
+        while (co_await agrpc::read(request))
+        {
+            response->set_integer(response->integer() + request.integer());
+        }
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    }
+    /* [server-rpc-client-streaming-callback-coroutine-short] */
 };

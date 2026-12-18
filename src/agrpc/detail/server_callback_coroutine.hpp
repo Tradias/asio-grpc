@@ -67,6 +67,12 @@ struct WaitForReadArg
 {
 };
 
+template <class Request>
+struct ReadArg
+{
+    Request& request_;
+};
+
 template <class Response>
 struct InitiateWriteArg
 {
@@ -75,6 +81,12 @@ struct InitiateWriteArg
 
 struct WaitForWriteArg
 {
+};
+
+template <class Response>
+struct WriteArg
+{
+    Response& response_;
 };
 
 template <class Reactor>
@@ -174,6 +186,13 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
     auto await_transform(detail::WaitForReadArg) noexcept { return reactor().wait_for_read(boost::cobalt::use_op); }
 
+    template <class Request>
+    auto await_transform(detail::ReadArg<Request> arg) noexcept
+    {
+        reactor().initiate_read(arg.request_);
+        return await_transform(WaitForReadArg{});
+    }
+
     template <class Response>
     std::suspend_never await_transform(detail::InitiateWriteArg<Response> arg) noexcept
     {
@@ -182,6 +201,13 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     }
 
     auto await_transform(detail::WaitForWriteArg) noexcept { return reactor().wait_for_write(boost::cobalt::use_op); }
+
+    template <class Response>
+    auto await_transform(detail::WriteArg<Response> arg) noexcept
+    {
+        reactor().initiate_write(arg.response_);
+        return await_transform(WaitForWriteArg{});
+    }
 
     std::suspend_never await_transform(detail::InitiateFinishArg arg) noexcept
     {
