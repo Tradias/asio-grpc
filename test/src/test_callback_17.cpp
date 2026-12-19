@@ -22,7 +22,6 @@
 #include <agrpc/read.hpp>
 #include <agrpc/server_callback.hpp>
 #include <agrpc/write.hpp>
-#include <agrpc/writes_done.hpp>
 
 using ServerCallbackTest = test::ServerCallbackTest;
 
@@ -236,7 +235,8 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr writes done
     auto rpc = agrpc::make_reactor<agrpc::ClientWriteReactor<Request>>(io_context.get_executor());
     test::set_default_deadline(rpc->context());
     rpc->start(&test::v1::Test::Stub::async::ClientStreaming, stub->async(), client_response);
-    CHECK(agrpc::writes_done(*rpc, asio::use_future).get());
+    rpc->initiate_writes_done();
+    CHECK(rpc->wait_for_writes_done(asio::use_future).get());
     auto status = rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }

@@ -21,7 +21,6 @@
 #include <agrpc/reactor_ptr.hpp>
 #include <agrpc/read.hpp>
 #include <agrpc/write.hpp>
-#include <agrpc/writes_done.hpp>
 #include <boost/asio/co_spawn.hpp>
 #include <boost/asio/deferred.hpp>
 #include <boost/asio/experimental/awaitable_operators.hpp>
@@ -62,8 +61,7 @@ asio::awaitable<void> make_client_streaming_request(asio::io_context& io_context
     const bool write_ok = co_await agrpc::write(*rpc, request);
 
     // Signal that the client is done writing.
-    const bool writes_done_ok = co_await agrpc::writes_done(*rpc);
-    abort_if_not(writes_done_ok);
+    rpc->initiate_writes_done();
 
     // Wait for the server to receive all our messages and obtain the server's response + status.
     const grpc::Status status = co_await rpc->wait_for_finish();
@@ -161,8 +159,7 @@ asio::awaitable<void> make_bidirectional_streaming_request(asio::io_context& io_
                                                 agrpc::write(*rpc, request, asio::use_awaitable));
     }
 
-    const bool writes_done_ok = co_await agrpc::writes_done(*rpc);
-    abort_if_not(writes_done_ok);
+    rpc->initiate_writes_done();
 
     const grpc::Status status = co_await rpc->wait_for_finish();
     abort_if_not(status.ok());

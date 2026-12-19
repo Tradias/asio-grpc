@@ -280,7 +280,7 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
     /**
      * @brief Wait for writes done
      *
-     * Waits for the completion of `writes_done`. Only one wait for write may be outstanding at any time.
+     * Waits for the completion of `writes_done`. Only one wait for writes done may be outstanding at any time.
      *
      * Completion signature is `void(error_code, bool)`. If the bool is `false` then the rpc failed (cancelled,
      * disconnected, deadline reached, ...).
@@ -666,7 +666,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
     /**
      * @brief Wait for writes done
      *
-     * Waits for the completion of `writes_done`. Only one wait for write may be outstanding at any time.
+     * Waits for the completion of `writes_done`. Only one wait for writes done may be outstanding at any time.
      *
      * Completion signature is `void(error_code, bool)`. If the bool is `false` then the rpc failed (cancelled,
      * disconnected, deadline reached, ...).
