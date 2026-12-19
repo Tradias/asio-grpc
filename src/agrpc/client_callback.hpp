@@ -776,9 +776,9 @@ auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync
     if constexpr (!detail::IS_USE_SENDER<CompletionToken>)
     {
         return asio::async_initiate<CompletionToken, void(grpc::Status)>(
-            [fn](auto handler, StubAsync* stub, grpc::ClientContext* cc, const Request* rq, Response* resp)
+            [fn](auto handler, StubAsync* st, grpc::ClientContext* cc, const Request* rq, Response* resp)
             {
-                (*stub.*fn)(cc, rq, resp, detail::UnaryRequestCallback{*cc, static_cast<decltype(handler)&&>(handler)});
+                (*st.*fn)(cc, rq, resp, detail::UnaryRequestCallback{*cc, static_cast<decltype(handler)&&>(handler)});
             },
             token, stub, &client_context, &req, &response);
     }
