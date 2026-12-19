@@ -229,30 +229,7 @@ class BasicManualResetEvent<void(Args...), StorageT> : private StorageT<Args...>
 
             void initiate(boost::cobalt::completion_handler<detail::ErrorCode, Args...> completion_handler) override
             {
-                using CompletionHandler = boost::cobalt::completion_handler<detail::ErrorCode, Args...>;
-                const auto complete_immediately = [&io_executor = io_executor_, &event = self_](CompletionHandler& ch)
-                {
-                    detail::complete_immediately(
-                        static_cast<CompletionHandler&&>(ch),
-                        [&event](auto&& ch)
-                        {
-                            detail::prepend_error_code_and_apply(static_cast<decltype(ch)&&>(ch),
-                                                                 static_cast<Storage&&>(event).get_value());
-                        },
-                        io_executor);
-                };
-                const auto allocator = assoc::get_associated_allocator(completion_handler);
-                auto ptr =
-                    detail::allocate<ManualResetEventOperation<Signature, detail::RemoveCrefT<CompletionHandler>>>(
-                        allocator, static_cast<CompletionHandler&&>(completion_handler), self_);
-                if (self_.store(ptr.get()))
-                {
-                    ptr.release();
-                    return;
-                }
-                auto ch = static_cast<CompletionHandler&&>(ptr->completion_handler());
-                ptr.reset();
-                complete_immediately(ch);
+                InitiateWait{self_}(std::move(completion_handler), io_executor_);
             }
 
             BasicManualResetEvent& self_;

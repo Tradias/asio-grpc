@@ -43,10 +43,6 @@ AGRPC_NAMESPACE_BEGIN()
  *
  * @snippet client_callback.cpp client-rpc-unary-callback
  *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
- *
  * @tparam Executor The executor type.
  *
  * **Per-Operation Cancellation**
@@ -170,14 +166,11 @@ using ClientUnaryReactorBase = BasicClientUnaryReactorBase<detail::DefaultReacto
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
  *
  * @see ClientWriteReactorBase
+ * @see write
  *
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-client-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *
@@ -373,14 +366,11 @@ using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::Defa
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
  *
  * @see ClientReadReactorBase
+ * @see read
  *
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-server-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *
@@ -540,14 +530,12 @@ using ClientReadReactorBase = BasicClientReadReactorBase<Response, detail::Defau
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
  *
  * @see ClientBidiReactorBase
+ * @see read
+ * @see write
  *
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-bidi-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *
@@ -769,10 +757,6 @@ using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, deta
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-unary-call
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * **Per-Operation Cancellation**
  *

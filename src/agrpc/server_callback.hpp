@@ -41,10 +41,6 @@ AGRPC_NAMESPACE_BEGIN()
  *
  * @snippet server_callback.cpp server-rpc-unary-callback
  *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
- *
  * @tparam Executor The executor type.
  *
  * **Per-Operation Cancellation**
@@ -187,14 +183,11 @@ using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReacto
  * `server_callback_coroutine.hpp`.
  *
  * @see ServerReadReactorBase
+ * @see read
  *
  * Example:
  *
  * @snippet server_callback.cpp server-rpc-client-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *
@@ -374,14 +367,11 @@ using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::Defaul
  * `server_callback_coroutine.hpp`.
  *
  * @see ServerWriteReactorBase
+ * @see write
  *
  * Example:
  *
  * @snippet server_callback.cpp server-rpc-server-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *
@@ -576,14 +566,12 @@ using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::Def
  * `server_callback_coroutine.hpp`.
  *
  * @see ServerBidiReactorBase
+ * @see read
+ * @see write
  *
  * Example:
  *
  * @snippet server_callback.cpp server-rpc-bidi-streaming-callback
- *
- * Based on `.proto` file:
- *
- * @snippet example.proto example-proto
  *
  * @tparam Executor The executor type.
  *

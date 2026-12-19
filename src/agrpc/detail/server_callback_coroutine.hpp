@@ -129,7 +129,6 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
         self.reactor().decrement_ref_count();
     }
 
-    // TODO Clang does not pass `this` as first argument
     template <class Service, class... Args>
     ServerReactorPromiseType(Service&& service, Args&&...)
     {

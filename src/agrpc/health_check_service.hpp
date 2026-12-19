@@ -43,7 +43,8 @@ AGRPC_NAMESPACE_BEGIN()
  * `grpc::ServerBuilder` using `add_health_check_service()`.
  *
  * **Motivation**: `grpc::DefaultHealthCheckService` is implemented in terms of gRPC's generic callback API. Mixing
- * callback services and CompletionQueue-based services in one `grpc::Server` significantly degrades performance.
+ * callback services and CompletionQueue-based services in one `grpc::Server` significantly degrades performance. Since
+ * ~1.80 of gRPC this is no longer the case and this class has become obsolete.
  *
  * @note In order to use this class you must compile and link with
  * [health.proto](https://github.com/grpc/grpc/blob/v1.50.1/src/proto/grpc/health/v1/health.proto). If your compiler
