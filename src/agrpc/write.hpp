@@ -92,7 +92,7 @@ struct WriteFn
     }
 
     /**
-     * @brief (experimental) Write to a ClientWriteReactor
+     * @brief (experimental) Write to a BasicClientWriteReactor
      *
      * Equivalent to performing `reactor.initiate_write(request, options)` followed by `reactor.wait_for_write(token)`
      *
