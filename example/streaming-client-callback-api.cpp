@@ -167,36 +167,6 @@ asio::awaitable<void> make_bidirectional_streaming_request(asio::io_context& io_
 // ---------------------------------------------------
 //
 
-// begin-snippet: client-side-run-with-deadline-callback
-
-// A unary request with a per-RPC step timeout using gRPC callback API.
-// For unary RPCs, `grpc::ClientContext::set_deadline` should be preferred.
-
-// end-snippet
-asio::awaitable<void> make_and_cancel_unary_request(asio::io_context& io_context, ExampleExtStub& stub)
-{
-    grpc::ClientContext client_context;
-    client_context.set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
-
-    example::v1::SlowRequest request;
-    request.set_delay(2000);  // tell server to delay response by 2000ms
-    google::protobuf::Empty response;
-
-    const auto not_to_exceed = std::chrono::steady_clock::now() + std::chrono::milliseconds(1900);
-
-    asio::steady_timer timer{io_context, std::chrono::milliseconds(100)};
-    const auto result = co_await asio::experimental::make_parallel_group(
-                            agrpc::unary_call(&ExampleExtStub::async::SlowUnary, stub.async(), client_context, request,
-                                              response, asio::deferred),
-                            timer.async_wait(asio::deferred))
-                            .async_wait(asio::experimental::wait_for_one(), asio::use_awaitable);
-
-    abort_if_not(grpc::StatusCode::CANCELLED == std::get<1>(result).error_code());
-    abort_if_not(std::chrono::steady_clock::now() < not_to_exceed);
-}
-// ---------------------------------------------------
-//
-
 // The Shutdown endpoint is used by unit tests.
 asio::awaitable<void> make_shutdown_request(ExampleExtStub& stub)
 {
@@ -204,8 +174,8 @@ asio::awaitable<void> make_shutdown_request(ExampleExtStub& stub)
     client_context.set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
 
     google::protobuf::Empty response;
-    const grpc::Status status = co_await agrpc::unary_call(&ExampleExtStub::async::Shutdown, stub.async(),
-                                                           client_context, {}, response, asio::use_awaitable);
+    const grpc::Status status =
+        co_await agrpc::unary_call(&ExampleExtStub::async::Shutdown, stub.async(), client_context, {}, response);
 
     if (status.ok())
     {
@@ -238,7 +208,6 @@ int main(int argc, const char** argv)
             co_await make_server_streaming_request(io_context, stub);
             co_await make_server_streaming_notify_when_done_request(io_context, stub_ext);
             co_await make_bidirectional_streaming_request(io_context, stub);
-            co_await make_and_cancel_unary_request(io_context, stub_ext);
             co_await make_shutdown_request(stub_ext);
         },
         example::RethrowFirstArg{});

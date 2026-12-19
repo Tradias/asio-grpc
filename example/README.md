@@ -30,15 +30,6 @@ Click on `snippet source` to jump to the code of an individual example.
 <sup><a href='/example/streaming-client-callback-api.cpp#L129-L133' title='Snippet source file'>snippet source</a> | <a href='#snippet-client-rpc-bidirectional-streaming-callback' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-<!-- snippet: client-side-run-with-deadline-callback -->
-<a id='snippet-client-side-run-with-deadline-callback'></a>
-```cpp
-// A unary request with a per-RPC step timeout using gRPC callback API.
-// For unary RPCs, `grpc::ClientContext::set_deadline` should be preferred.
-```
-<sup><a href='/example/streaming-client-callback-api.cpp#L170-L175' title='Snippet source file'>snippet source</a> | <a href='#snippet-client-side-run-with-deadline-callback' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
-
 <!-- snippet: client-side-client-rpc-streaming -->
 <a id='snippet-client-side-client-rpc-streaming'></a>
 ```cpp

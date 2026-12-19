@@ -253,19 +253,6 @@ class ExampleExtService final : public example::v1::ExampleExt::CallbackService
         }
     }
 
-    // The SlowUnary endpoint is used by the client to demonstrate per-RPC step cancellation. See
-    // streaming-client-callback-api.cpp.
-    grpc::ServerUnaryReactor* SlowUnary(grpc::CallbackServerContext*, const example::v1::SlowRequest* request,
-                                        google::protobuf::Empty*) override
-    {
-        auto& reactor = co_await agrpc::get_reactor;
-        asio::steady_timer timer{reactor.get_executor()};
-        timer.expires_after(std::chrono::milliseconds(request->delay()));
-        co_await timer.async_wait();
-
-        co_await agrpc::initiate_finish(grpc::Status::OK);
-    }
-
     grpc::ServerUnaryReactor* Shutdown(grpc::CallbackServerContext*, const google::protobuf::Empty*,
                                        google::protobuf::Empty*) override
     {
