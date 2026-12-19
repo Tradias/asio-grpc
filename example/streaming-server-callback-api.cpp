@@ -247,13 +247,14 @@ class ExampleExtService final : public example::v1::ExampleExt::CallbackService
             else
             {
                 abort_if_not(context->IsCancelled());
-                std::cout << "ServerRPC: Server streaming notify_when_done was successfully cancelled\n";
+                std::cout << "ServerRPC: Server streaming wait_for_finish was successfully cancelled\n";
                 co_return;
             }
         }
     }
 
-    // The SlowUnary endpoint is used by the client to demonstrate per-RPC step cancellation. See streaming-client.cpp.
+    // The SlowUnary endpoint is used by the client to demonstrate per-RPC step cancellation. See
+    // streaming-client-callback-api.cpp.
     grpc::ServerUnaryReactor* SlowUnary(grpc::CallbackServerContext*, const example::v1::SlowRequest* request,
                                         google::protobuf::Empty*) override
     {

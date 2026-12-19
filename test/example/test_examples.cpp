@@ -81,7 +81,7 @@ TEST_CASE("examples")
 #ifdef ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API
     SUBCASE("gRPC callback api coroutine")
     {
-        client_program = ASIO_GRPC_EXAMPLE_STREAMING_CLIENT;
+        client_program = ASIO_GRPC_EXAMPLE_STREAMING_CLIENT_CALLBACK_API;
         server_program = ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API;
     }
 #endif

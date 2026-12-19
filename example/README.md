@@ -6,6 +6,14 @@ Click on `snippet source` to jump to the code of an individual example.
 
 ### Streaming RPCs
 
+snippet: client-side-client-rpc-streaming-callback
+
+snippet: client-rpc-server-streaming-callback
+
+snippet: client-rpc-bidirectional-streaming-callback
+
+snippet: client-side-run-with-deadline-callback
+
 <!-- snippet: client-side-client-rpc-streaming -->
 <a id='snippet-client-side-client-rpc-streaming'></a>
 ```cpp
@@ -108,6 +116,14 @@ Click on `snippet source` to jump to the code of an individual example.
 <!-- endSnippet -->
 
 ### Streaming RPCs
+
+snippet: server-side-client-streaming-callback-coroutine
+
+snippet: server-side-server-streaming-callback-coroutine
+
+snippet: server-side-bidirectional-streaming-callback-coroutine
+
+snippet: server-side-notify-when-done-callback-coroutine
 
 <!-- snippet: server-side-client-streaming -->
 <a id='snippet-server-side-client-streaming'></a>

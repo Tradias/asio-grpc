@@ -43,7 +43,8 @@ add_dependencies(
     asio-grpc-example-unifex-server)
 
 if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
-    add_dependencies(asio-grpc-test-examples asio-grpc-example-streaming-server-callback-api)
+    add_dependencies(asio-grpc-test-examples asio-grpc-example-streaming-client-callback-api
+                     asio-grpc-example-streaming-server-callback-api)
 endif()
 
 set(ASIO_GRPC_TEMP_DIR "${CMAKE_CURRENT_BINARY_DIR}/temp")
@@ -77,6 +78,7 @@ if(ASIO_GRPC_TEST_CALLBACK_API_CPP20)
     target_compile_definitions(
         asio-grpc-test-examples
         PRIVATE
+            "ASIO_GRPC_EXAMPLE_STREAMING_CLIENT_CALLBACK_API=\"$<TARGET_FILE:asio-grpc-example-streaming-client-callback-api>\""
             "ASIO_GRPC_EXAMPLE_STREAMING_SERVER_CALLBACK_API=\"$<TARGET_FILE:asio-grpc-example-streaming-server-callback-api>\""
     )
 endif()

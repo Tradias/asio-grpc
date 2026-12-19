@@ -89,6 +89,8 @@ class UnaryRequestCallback
 
         State& operator*() { return *this; }
 
+        State* operator->() noexcept { return this; }
+
         static void reset() {}
     };
 
