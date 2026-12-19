@@ -279,6 +279,9 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback ptr cancel afte
 
 TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback ptr")
 {
+    bool use_write_and_finish{};
+    SUBCASE("no write_and_finish") {}
+    SUBCASE("write_and_finish") { use_write_and_finish = true; }
     service.server_streaming = [&](grpc::CallbackServerContext*,
                                    const Request* request) -> grpc::ServerWriteReactor<Response>*
     {
@@ -292,12 +295,24 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback ptr")
             {
                 CHECK(ok);
                 server_response.set_integer(2);
-                agrpc::write(rpc, server_response,
-                             [&, ptr = std::move(ptr)](auto&&, bool ok)
-                             {
-                                 CHECK(ok);
-                                 rpc.initiate_finish(grpc::Status::OK);
-                             });
+                if (use_write_and_finish)
+                {
+                    rpc.initiate_write_and_finish(server_response, grpc::Status::OK);
+                    rpc.wait_for_finish(
+                        [&, ptr = std::move(ptr)](auto&&, bool ok)
+                        {
+                            CHECK(ok);
+                        });
+                }
+                else
+                {
+                    agrpc::write(rpc, server_response,
+                                 [&, ptr = std::move(ptr)](auto&&, bool ok)
+                                 {
+                                     CHECK(ok);
+                                     rpc.initiate_finish(grpc::Status::OK);
+                                 });
+                }
             });
         return rpc.get();
     };
