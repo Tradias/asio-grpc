@@ -1,0 +1,5 @@
+<map id="agrpc::BasicServerBidiReactor&lt; RequestT, ResponseT, Executor &gt;" name="agrpc::BasicServerBidiReactor&lt; RequestT, ResponseT, Executor &gt;">
+<area shape="rect" id="Node000001" title="(experimental) Reactor for server&#45;side, bidi&#45;streaming rpcs" alt="" coords="5,93,261,133"/>
+<area shape="rect" id="Node000002" href="$classagrpc_1_1detail_1_1_reactor_executor_base.html" title="Reactor&#39;s executor base." alt="" coords="25,5,242,45"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="136,59,136,93,131,93,131,59"/>
+</map>
