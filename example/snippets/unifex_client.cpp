@@ -26,9 +26,8 @@
 unifex::task<void> server_streaming_example(agrpc::GrpcContext& grpc_context, example::v1::Example::Stub& stub)
 {
     using RPC = agrpc::ClientRPC<&example::v1::Example::Stub::PrepareAsyncServerStreaming>;
-    grpc::ClientContext client_context;
-    RPC::Request request;
     RPC rpc{grpc_context};
+    RPC::Request request;
     co_await rpc.start(stub, request, agrpc::use_sender);
     RPC::Response response;
     co_await rpc.read(response, agrpc::use_sender);
