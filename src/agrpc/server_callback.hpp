@@ -31,11 +31,9 @@ AGRPC_NAMESPACE_BEGIN()
  * @brief (experimental) Reactor for server-side, unary rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor` or
- * `server_callback_coroutine.hpp`. Note that
+ * @link server_callback_coroutine server_callback_coroutine.hpp @endlink. Note that
  * [grpc::CallbackServerContext::DefaultReactor()](https://grpc.github.io/grpc/cpp/classgrpc_1_1_callback_server_context.html#ada4e7a3e04ba1b9d385077f670bee3ca)
  * should be use instead of this class whenever possible.
- *
- * @see ServerUnaryReactorBase
  *
  * Example:
  *
@@ -46,6 +44,9 @@ AGRPC_NAMESPACE_BEGIN()
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @see ServerUnaryReactor
+ * @see ServerUnaryReactorBase
  *
  * @since 3.5.0
  * @ingroup server_callback
@@ -184,10 +185,7 @@ using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReacto
  * @brief (experimental) Reactor for server-side, client-streaming rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor` or
- * `server_callback_coroutine.hpp`.
- *
- * @see ServerReadReactorBase
- * @see read
+ * @link server_callback_coroutine server_callback_coroutine.hpp @endlink.
  *
  * Example:
  *
@@ -198,6 +196,10 @@ using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReacto
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @see ServerReadReactor
+ * @see ServerReadReactorBase
+ * @see @link agrpc::read read @endlink
  *
  * @since 3.5.0
  * @ingroup server_callback
@@ -372,10 +374,7 @@ using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::Defaul
  * @brief (experimental) Reactor for server-side, server-streaming rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor` or
- * `server_callback_coroutine.hpp`.
- *
- * @see ServerWriteReactorBase
- * @see write
+ * @link server_callback_coroutine server_callback_coroutine.hpp @endlink.
  *
  * Example:
  *
@@ -386,6 +385,10 @@ using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::Defaul
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @see ServerWriteReactor
+ * @see ServerWriteReactorBase
+ * @see @link agrpc::write write @endlink
  *
  * @since 3.5.0
  * @ingroup server_callback
@@ -575,11 +578,7 @@ using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::Def
  * @brief (experimental) Reactor for server-side, bidi-streaming rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor` or
- * `server_callback_coroutine.hpp`.
- *
- * @see ServerBidiReactorBase
- * @see read
- * @see write
+ * @link server_callback_coroutine server_callback_coroutine.hpp @endlink.
  *
  * Example:
  *
@@ -590,6 +589,11 @@ using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::Def
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @see ServerBidiReactor
+ * @see ServerBidiReactorBase
+ * @see @link agrpc::read read @endlink
+ * @see @link agrpc::write write @endlink
  *
  * @since 3.5.0
  * @ingroup server_callback

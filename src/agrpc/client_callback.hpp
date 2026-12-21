@@ -377,9 +377,6 @@ using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::Defa
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
  *
- * @see ClientReadReactorBase
- * @see read
- *
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-server-streaming-callback
@@ -389,6 +386,10 @@ using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::Defa
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
+ *
+ * @see ClientReadReactor
+ * @see ClientReadReactorBase
+ * @see @link agrpc::read read @endlink
  *
  * @since 3.5.0
  * @ingroup client_callback

@@ -37,6 +37,8 @@ Then implement the rpcs:
  *
  * @brief C++20 coroutine helpers for gRPC's callback API
 
+This API requires Boost.Cobalt and therefore only works with Boost.Asio (not standalone Asio).
+
 Include `<agrpc/server_callback_coroutine.hpp>` to enable C++20 coroutines in gRPC services:
 
 @snippet server_callback_20.cpp server-callback-coro-main
