@@ -18,6 +18,8 @@
 #include <agrpc/detail/server_rpc_context_base.hpp>
 #include <agrpc/detail/server_rpc_starter.hpp>
 
+#include <agrpc/detail/config.hpp>
+
 AGRPC_NAMESPACE_BEGIN()
 
 namespace detail
