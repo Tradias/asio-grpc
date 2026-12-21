@@ -12,16 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/**
- * @file asio_grpc.hpp
- * @brief Convenience header
- */
-
-/**
- * @namespace agrpc
- * @brief Public namespace
- */
-
 #ifndef AGRPC_AGRPC_ASIO_GRPC_HPP
 #define AGRPC_AGRPC_ASIO_GRPC_HPP
 

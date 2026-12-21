@@ -37,8 +37,6 @@ AGRPC_NAMESPACE_BEGIN()
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`. This class should only be used
  * if the unary rpc wants to receive initial metadata without waiting for the server's response message.
  *
- * @see ClientUnaryReactorBase
- *
  * Example:
  *
  * @snippet client_callback.cpp client-rpc-unary-callback
@@ -49,7 +47,11 @@ AGRPC_NAMESPACE_BEGIN()
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
+ * @see ClientUnaryReactor
+ * @see ClientUnaryReactorBase
+ *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Executor>
 class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
@@ -139,6 +141,8 @@ class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
 
 /**
  * @brief (experimental) Reactor for client-side, unary rpcs (specialized on `asio::any_io_executor`)
+ *
+ * @ingroup client_callback
  */
 using ClientUnaryReactor = BasicClientUnaryReactor<detail::DefaultReactorExecutor>;
 
@@ -149,6 +153,7 @@ using ClientUnaryReactor = BasicClientUnaryReactor<detail::DefaultReactorExecuto
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Executor>
 using BasicClientUnaryReactorBase = detail::RefCountedClientReactor<agrpc::BasicClientUnaryReactor<Executor>>;
@@ -157,6 +162,7 @@ using BasicClientUnaryReactorBase = detail::RefCountedClientReactor<agrpc::Basic
  * @brief (experimental) Reactor base class for client-side, unary rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 using ClientUnaryReactorBase = BasicClientUnaryReactorBase<detail::DefaultReactorExecutor>;
 
@@ -164,9 +170,6 @@ using ClientUnaryReactorBase = BasicClientUnaryReactorBase<detail::DefaultReacto
  * @brief (experimental) Reactor for client-side, client-streaming rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
- *
- * @see ClientWriteReactorBase
- * @see write
  *
  * Example:
  *
@@ -178,7 +181,12 @@ using ClientUnaryReactorBase = BasicClientUnaryReactorBase<detail::DefaultReacto
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
+ * @see ClientWriteReactor
+ * @see ClientWriteReactorBase
+ * @see @link agrpc::write write @endlink
+ *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class RequestT, class Executor>
 class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
@@ -336,6 +344,8 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
 
 /**
  * @brief (experimental) Reactor for client-side, client-streaming rpcs (specialized on `asio::any_io_executor`)
+ *
+ * @ingroup client_callback
  */
 template <class Request>
 using ClientWriteReactor = BasicClientWriteReactor<Request, detail::DefaultReactorExecutor>;
@@ -347,6 +357,7 @@ using ClientWriteReactor = BasicClientWriteReactor<Request, detail::DefaultReact
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Request, class Executor>
 using BasicClientWriteReactorBase = detail::RefCountedClientReactor<agrpc::BasicClientWriteReactor<Request, Executor>>;
@@ -356,6 +367,7 @@ using BasicClientWriteReactorBase = detail::RefCountedClientReactor<agrpc::Basic
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Request>
 using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::DefaultReactorExecutor>;
@@ -379,6 +391,7 @@ using ClientWriteReactorBase = BasicClientWriteReactorBase<Request, detail::Defa
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class ResponseT, class Executor>
 class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
@@ -500,6 +513,8 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
 
 /**
  * @brief (experimental) Reactor for client-side, server-streaming rpcs (specialized on `asio::any_io_executor`)
+ *
+ * @ingroup client_callback
  */
 template <class Response>
 using ClientReadReactor = BasicClientReadReactor<Response, detail::DefaultReactorExecutor>;
@@ -511,6 +526,7 @@ using ClientReadReactor = BasicClientReadReactor<Response, detail::DefaultReacto
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Response, class Executor>
 using BasicClientReadReactorBase = detail::RefCountedClientReactor<agrpc::BasicClientReadReactor<Response, Executor>>;
@@ -520,6 +536,7 @@ using BasicClientReadReactorBase = detail::RefCountedClientReactor<agrpc::BasicC
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Response>
 using ClientReadReactorBase = BasicClientReadReactorBase<Response, detail::DefaultReactorExecutor>;
@@ -528,10 +545,6 @@ using ClientReadReactorBase = BasicClientReadReactorBase<Response, detail::Defau
  * @brief (experimental) Reactor for client-side, bidi-streaming rpcs
  *
  * Create an object of this type using `agrpc::make_reactor`/`agrpc::allocate_reactor`.
- *
- * @see ClientBidiReactorBase
- * @see read
- * @see write
  *
  * Example:
  *
@@ -543,7 +556,13 @@ using ClientReadReactorBase = BasicClientReadReactorBase<Response, detail::Defau
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
+ * @see ClientBidiReactor
+ * @see ClientBidiReactorBase
+ * @see @link agrpc::read read @endlink
+ * @see @link agrpc::write write @endlink
+ *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class RequestT, class ResponseT, class Executor>
 class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, ResponseT>,
@@ -723,6 +742,8 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
 
 /**
  * @brief (experimental) Reactor for client-side, bidi-streaming rpcs (specialized on `asio::any_io_executor`)
+ *
+ * @ingroup client_callback
  */
 template <class Request, class Response>
 using ClientBidiReactor = BasicClientBidiReactor<Request, Response, detail::DefaultReactorExecutor>;
@@ -734,6 +755,7 @@ using ClientBidiReactor = BasicClientBidiReactor<Request, Response, detail::Defa
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Request, class Response, class Executor>
 using BasicClientBidiReactorBase =
@@ -744,6 +766,7 @@ using BasicClientBidiReactorBase =
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class Request, class Response>
 using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, detail::DefaultReactorExecutor>;
@@ -766,6 +789,7 @@ using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, deta
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 3.5.0
+ * @ingroup client_callback
  */
 template <class StubAsync, class Request, class Response, class CompletionToken = detail::DefaultCompletionTokenT<void>>
 auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync* stub,

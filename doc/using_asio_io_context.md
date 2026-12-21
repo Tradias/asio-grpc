@@ -1,5 +1,3 @@
-# Using Asio io_context
-
 @note Due to limitations of the gRPC CompletionQueue and Callback API an [asio::io_context](https://www.boost.org/doc/libs/1_86_0/doc/html/boost_asio/reference/io_context.html) cannot be used to handle RPCs directly. See the end of this document for a detailed explanation.
 
 This article describes how to interoperate between a GrpcContext and an [asio::io_context](https://www.boost.org/doc/libs/1_86_0/doc/html/boost_asio/reference/io_context.html).

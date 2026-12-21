@@ -23,6 +23,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @brief The type of a ClientRPC
  *
  * @since 2.1.0
+ * @ingroup client_rpc
  */
 enum class ClientRPCType
 {
@@ -61,6 +62,7 @@ enum class ClientRPCType
  * @brief The type of a ServerRPC
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 enum class ServerRPCType
 {

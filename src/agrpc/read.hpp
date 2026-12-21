@@ -149,6 +149,8 @@ struct ReadFn
  * @link detail::ReadFn
  * Client and server-side function to read from streaming rpcs.
  * @endlink
+ *
+ * @ingroup callback_api_helper
  */
 inline constexpr detail::ReadFn read{};
 

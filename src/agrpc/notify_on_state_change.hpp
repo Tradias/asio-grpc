@@ -76,6 +76,7 @@ struct NotifyOnStateChangeFn
  * @endlink
  *
  * @since 2.3.0
+ * @ingroup client_rpc
  */
 inline constexpr detail::NotifyOnStateChangeFn notify_on_state_change{};
 

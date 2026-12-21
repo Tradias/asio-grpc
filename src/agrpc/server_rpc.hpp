@@ -52,6 +52,7 @@ AGRPC_NAMESPACE_BEGIN()
  * the deadline of the rpc has been reached.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServiceT, class RequestT, class ResponseT,
           detail::ServerUnaryRequest<ServiceT, RequestT, ResponseT> RequestUnary, class TraitsT, class Executor>
@@ -231,6 +232,7 @@ class ServerRPC<RequestUnary, TraitsT, Executor>
  * the deadline of the rpc has been reached.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServiceT, class RequestT, class ResponseT,
           detail::ServerClientStreamingRequest<ServiceT, RequestT, ResponseT> RequestClientStreaming, class TraitsT,
@@ -434,6 +436,7 @@ class ServerRPC<RequestClientStreaming, TraitsT, Executor>
  * the deadline of the rpc has been reached.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServiceT, class RequestT, class ResponseT,
           detail::ServerServerStreamingRequest<ServiceT, RequestT, ResponseT> RequestServerStreaming, class TraitsT,
@@ -821,6 +824,7 @@ class ServerRPCBidiStreamingBase<ResponderT<ResponseT, RequestT>, TraitsT, Execu
  * the deadline of the rpc has been reached.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServiceT, class RequestT, class ResponseT,
           detail::ServerBidiStreamingRequest<ServiceT, RequestT, ResponseT> RequestBidiStreaming, class TraitsT,
@@ -929,6 +933,7 @@ class ServerRPC<RequestBidiStreaming, TraitsT, Executor> : public detail::Server
  * the deadline of the rpc has been reached.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class TraitsT, class Executor>
 class ServerRPC<agrpc::ServerRPCType::GENERIC, TraitsT, Executor> : public detail::ServerRPCBidiStreamingBase<
@@ -986,6 +991,7 @@ class ServerRPC<agrpc::ServerRPCType::GENERIC, TraitsT, Executor> : public detai
  * @see agrpc::ServerRPC<agrpc::ServerRPCType::GENERIC,TraitsT,Executor>
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 using GenericServerRPC = agrpc::ServerRPC<agrpc::ServerRPCType::GENERIC>;
 

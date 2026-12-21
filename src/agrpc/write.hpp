@@ -177,6 +177,7 @@ struct WriteFn
  * @endlink
  *
  * @since 3.8.0
+ * @ingroup callback_api_helper
  */
 inline constexpr detail::WriteFn write{};
 

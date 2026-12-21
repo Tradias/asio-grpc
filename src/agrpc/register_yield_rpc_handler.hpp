@@ -61,6 +61,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @param token A completion token for signature `void(std::exception_ptr)`.
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServerRPC, class RPCHandler,
           class CompletionToken = detail::DefaultCompletionTokenT<typename ServerRPC::executor_type>>
@@ -77,6 +78,7 @@ auto register_yield_rpc_handler(const typename ServerRPC::executor_type& executo
  * @brief Register a rpc handler for the given method (GrpcContext overload)
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServerRPC, class RPCHandler, class CompletionToken>
 auto register_yield_rpc_handler(agrpc::GrpcContext& grpc_context, detail::ServerRPCServiceT<ServerRPC>& service,

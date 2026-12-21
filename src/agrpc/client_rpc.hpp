@@ -200,7 +200,7 @@ class ClientRPCUnaryBase<PrepareAsyncUnary, Executor> : public detail::ClientRPC
  *
  * @snippet client_rpc.cpp client-rpc-unary
  *
- * Alternative version that waits the server's initial metadata first:
+ * Alternative version that awaits the server's initial metadata first:
  *
  * @snippet client_rpc.cpp client-rpc-unary-initial-metadata
  *
@@ -220,6 +220,7 @@ class ClientRPCUnaryBase<PrepareAsyncUnary, Executor> : public detail::ClientRPC
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class StubT, class RequestT, class ResponseT,
           std::unique_ptr<grpc::ClientAsyncResponseReader<ResponseT>> (StubT::*PrepareAsyncUnary)(
@@ -259,6 +260,7 @@ class ClientRPC<PrepareAsyncUnary, Executor> : public detail::ClientRPCUnaryBase
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class Executor>
 class ClientRPC<agrpc::ClientRPCType::GENERIC_UNARY, Executor>
@@ -390,6 +392,7 @@ class ClientRPC<agrpc::ClientRPCType::GENERIC_UNARY, Executor>
  * @see agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_UNARY,Executor>
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 using GenericUnaryClientRPC = agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_UNARY>;
 
@@ -417,6 +420,7 @@ using GenericUnaryClientRPC = agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_UNA
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class StubT, class RequestT, class ResponseT, template <class> class ResponderT,
           detail::PrepareAsyncClientClientStreamingRequest<StubT, ResponderT<RequestT>, ResponseT>
@@ -803,6 +807,7 @@ class ClientRPCServerStreamingBase<PrepareAsyncServerStreaming, Executor>
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class StubT, class RequestT, class ResponseT,
           std::unique_ptr<grpc::ClientAsyncReader<ResponseT>> (StubT::*PrepareAsyncServerStreaming)(
@@ -1014,6 +1019,7 @@ class ClientRPCBidiStreamingBase<ResponderT<RequestT, ResponseT>, Executor>
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class StubT, class RequestT, class ResponseT, template <class, class> class ResponderT,
           detail::PrepareAsyncClientBidirectionalStreamingRequest<StubT, ResponderT<RequestT, ResponseT>>
@@ -1114,6 +1120,7 @@ class ClientRPC<PrepareAsyncBidiStreaming, Executor>
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <class Executor>
 class ClientRPC<agrpc::ClientRPCType::GENERIC_STREAMING, Executor> : public detail::ClientRPCBidiStreamingBase<
@@ -1174,6 +1181,7 @@ class ClientRPC<agrpc::ClientRPCType::GENERIC_STREAMING, Executor> : public deta
  * @see agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_STREAMING,Executor>
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 using GenericStreamingClientRPC = agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_STREAMING>;
 

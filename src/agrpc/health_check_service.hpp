@@ -52,6 +52,7 @@ AGRPC_NAMESPACE_BEGIN()
  * `agrpc/health_check_service.hpp`.
  *
  * @since 2.3.0
+ * @ingroup health_check_service
  */
 class HealthCheckService final : public grpc::HealthCheckServiceInterface
 {
@@ -110,6 +111,7 @@ class HealthCheckService final : public grpc::HealthCheckServiceInterface
  * @since 2.3.0
  *
  * @relates HealthCheckService
+ * @ingroup health_check_service
  */
 grpc::ServerBuilder& add_health_check_service(grpc::ServerBuilder& builder);
 
@@ -130,6 +132,7 @@ grpc::ServerBuilder& add_health_check_service(grpc::ServerBuilder& builder);
  * @since 2.3.0
  *
  * @relates HealthCheckService
+ * @ingroup health_check_service
  */
 void start_health_check_service(agrpc::HealthCheckService& service, agrpc::GrpcContext& grpc_context);
 
@@ -149,6 +152,7 @@ void start_health_check_service(agrpc::HealthCheckService& service, agrpc::GrpcC
  * @since 2.3.0
  *
  * @relates HealthCheckService
+ * @ingroup health_check_service
  */
 void start_health_check_service(grpc::Server& server, agrpc::GrpcContext& grpc_context);
 

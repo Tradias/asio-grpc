@@ -33,6 +33,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @brief (experimental) Default run traits
  *
  * @since 1.7.0
+ * @ingroup grpc_context
  */
 struct DefaultRunTraits
 {
@@ -86,6 +87,7 @@ struct DefaultRunTraits
  * @tparam Traits See DefaultRunTraits
  *
  * @since 1.7.0
+ * @ingroup grpc_context
  */
 template <class Traits = agrpc::DefaultRunTraits, class ExecutionContext = void>
 void run(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context);
@@ -99,6 +101,7 @@ void run(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context);
  * @tparam Traits See DefaultRunTraits
  *
  * @since 1.7.0
+ * @ingroup grpc_context
  */
 template <class Traits = agrpc::DefaultRunTraits, class ExecutionContext = void, class StopCondition = void>
 void run(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context, StopCondition stop_condition);
@@ -113,6 +116,7 @@ void run(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context, 
  * @tparam Traits See DefaultRunTraits
  *
  * @since 2.0.0
+ * @ingroup grpc_context
  */
 template <class Traits = agrpc::DefaultRunTraits, class ExecutionContext = void>
 void run_completion_queue(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context);
@@ -126,6 +130,7 @@ void run_completion_queue(agrpc::GrpcContext& grpc_context, ExecutionContext& ex
  * @tparam Traits See DefaultRunTraits
  *
  * @since 2.0.0
+ * @ingroup grpc_context
  */
 template <class Traits = agrpc::DefaultRunTraits, class ExecutionContext = void, class StopCondition = void>
 void run_completion_queue(agrpc::GrpcContext& grpc_context, ExecutionContext& execution_context,

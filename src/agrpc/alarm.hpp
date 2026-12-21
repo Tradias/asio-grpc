@@ -41,6 +41,7 @@ AGRPC_NAMESPACE_BEGIN()
  * which will cause the operation to complete with `false`.
  *
  * @since 2.2.0
+ * @ingroup grpc_context
  */
 template <class Executor>
 class BasicAlarm
@@ -171,6 +172,7 @@ BasicAlarm(agrpc::GrpcContext&) -> BasicAlarm<agrpc::GrpcExecutor>;
  * @brief A BasicAlarm that uses `agrpc::GrpcExecutor`
  *
  * @since 2.2.0
+ * @ingroup grpc_context
  */
 using Alarm = agrpc::BasicAlarm<agrpc::GrpcExecutor>;
 

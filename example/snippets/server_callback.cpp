@@ -17,15 +17,16 @@
 #include <agrpc/reactor_ptr.hpp>
 #include <agrpc/server_callback.hpp>
 #include <boost/asio/io_context.hpp>
+#include <grpcpp/server_builder.h>
 
 namespace asio = boost::asio;
 using error_code = boost::system::error_code;
 
-struct ExampleService final : example::v1::Example::CallbackService
+struct ExampleService1 final : example::v1::Example::CallbackService
 {
-    using executor_type = asio::io_context::executor_type;
+    explicit ExampleService1(asio::io_context& io_context) : io_context_(io_context) {}
 
-    explicit ExampleService(asio::io_context& io_context) : io_context_(io_context) {}
+    auto get_executor() noexcept { return io_context_.get_executor(); }
 
     /* [server-rpc-unary-callback] */
     grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext* context, const example::v1::Request*,
@@ -137,7 +138,30 @@ struct ExampleService final : example::v1::Example::CallbackService
     }
     /* [server-rpc-bidi-streaming-callback] */
 
-    executor_type get_executor() noexcept { return io_context_.get_executor(); }
-
     asio::io_context& io_context_;
 };
+
+/* [server-callback-main] */
+struct ExampleService final : example::v1::Example::CallbackService
+{
+    grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext* context, const example::v1::Request*,
+                                    example::v1::Response* response) override;
+};
+
+int main()
+{
+    ExampleService example_service;
+    std::unique_ptr<grpc::Server> server;
+    {
+        grpc::ServerBuilder builder;
+        builder.AddListeningPort("0.0.0.0:50051", grpc::InsecureServerCredentials());
+        builder.RegisterService(&example_service);
+        server = builder.BuildAndStart();
+        if (!server)
+        {
+            return 1;
+        }
+    }
+    server->Wait();
+}
+/* [server-callback-main] */

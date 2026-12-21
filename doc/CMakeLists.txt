@@ -23,7 +23,7 @@ function(asio_grpc_doxygen)
     set(DOXYGEN_HIDE_UNDOC_CLASSES "YES")
     set(DOXYGEN_WARN_IF_UNDOCUMENTED "NO")
     set(DOXYGEN_WARN_IF_INCOMPLETE_DOC "NO")
-    set(DOXYGEN_FILE_PATTERNS "*.cpp" "*.hpp" "*.md" "cmake/AsioGrpcProtobufGenerator.cmake")
+    set(DOXYGEN_FILE_PATTERNS "*.cpp" "*.hpp" "index.md" "cmake/AsioGrpcProtobufGenerator.cmake")
     set(DOXYGEN_EXCLUDE_PATTERNS
         "*/build*"
         "*/example/*"
@@ -32,7 +32,7 @@ function(asio_grpc_doxygen)
         "*/docs/*"
         "README.md"
         "CONTRIBUTING.md")
-    set(DOXYGEN_EXAMPLE_PATH "example/proto" "example/snippets" "example" "test/cmake/superbuild/src" "cmake")
+    set(DOXYGEN_EXAMPLE_PATH "example/proto" "example/snippets" "example" "test/cmake/superbuild/src" "cmake" "doc")
     set(DOXYGEN_USE_MDFILE_AS_MAINPAGE "doc/index.md")
     set(DOXYGEN_VERBATIM_HEADERS "NO")
     set(DOXYGEN_HTML_OUTPUT "docs")
@@ -52,6 +52,9 @@ function(asio_grpc_doxygen)
     set(DOXYGEN_HIDE_SCOPE_NAMES "YES")
     set(DOXYGEN_INLINE_INFO "NO")
     set(DOXYGEN_NUM_PROC_THREADS "0")
+    set(DOXYGEN_GENERATE_DEPRECATEDLIST "NO")
+    set(DOXYGEN_REPEAT_BRIEF "NO")
+    set(DOXYGEN_SHOW_NAMESPACES "NO")
 
     # `doxygen -w html header.html delete_me.html delete_me.css`
     set(DOXYGEN_HTML_HEADER "${CMAKE_CURRENT_LIST_DIR}/header.html")

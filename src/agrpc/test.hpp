@@ -36,6 +36,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @snippet client.cpp mock-stub
  *
  * @since 1.7.0
+ * @ingroup grpc_context
  */
 inline void process_grpc_tag(agrpc::GrpcContext& grpc_context, void* tag, bool ok)
 {

@@ -36,6 +36,8 @@ AGRPC_NAMESPACE_BEGIN()
  * template<auto RequestRPC>
  * using MyServerRPC = agrpc::ServerRPC<RequestRPC, MyTraits>;
  * @endcode
+ *
+ * @ingroup server_rpc
  */
 struct DefaultServerRPCTraits
 {

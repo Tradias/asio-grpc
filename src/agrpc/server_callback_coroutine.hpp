@@ -32,6 +32,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 inline constexpr detail::GetReactorArg get_reactor{};
 
@@ -43,11 +44,12 @@ inline constexpr detail::GetReactorArg get_reactor{};
  *
  * @see BasicServerUnaryReactor::initiate_send_initial_metadata
  *
- * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
-[[nodiscard]] constexpr detail::InitiateSendInitialMetadataArg initiate_send_initial_metadata() noexcept { return {}; }
+[[nodiscard]] inline detail::InitiateSendInitialMetadataArg initiate_send_initial_metadata() noexcept { return {}; }
 
 /**
  * @brief (experimental) Wait for sending initial metadata within callback coroutine
@@ -57,13 +59,14 @@ inline constexpr detail::GetReactorArg get_reactor{};
  *
  * @see BasicServerUnaryReactor::wait_for_send_initial_metadata
  *
- * @snippet server_callback_20.cpp server-rpc-unary-callback-coroutine
+ * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
  *
  * **Per-Operation Cancellation**
  *
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 inline constexpr detail::WaitForSendInitialMetadataArg wait_for_send_initial_metadata{};
 
@@ -78,6 +81,7 @@ inline constexpr detail::WaitForSendInitialMetadataArg wait_for_send_initial_met
  * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 [[nodiscard]] inline detail::InitiateFinishArg initiate_finish(grpc::Status status) noexcept
 {
@@ -99,6 +103,7 @@ inline constexpr detail::WaitForSendInitialMetadataArg wait_for_send_initial_met
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 inline constexpr detail::WaitForFinishArg wait_for_finish{};
 
@@ -113,6 +118,7 @@ inline constexpr detail::WaitForFinishArg wait_for_finish{};
  * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 template <class Request>
 [[nodiscard]] inline detail::InitiateReadArg<Request> initiate_read(Request& request) noexcept
@@ -135,6 +141,7 @@ template <class Request>
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 inline constexpr detail::WaitForReadArg wait_for_read{};
 
@@ -149,6 +156,7 @@ inline constexpr detail::WaitForReadArg wait_for_read{};
  * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 template <class Response>
 [[nodiscard]] inline detail::InitiateWriteArg<Response> initiate_write(Response& response) noexcept
@@ -171,6 +179,7 @@ template <class Response>
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.8.0
+ * @ingroup server_callback_coroutine
  */
 inline constexpr detail::WaitForWriteArg wait_for_write{};
 

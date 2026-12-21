@@ -35,6 +35,7 @@ AGRPC_NAMESPACE_BEGIN()
  * from their base equivalents.
  *
  * @since 3.5.0
+ * @ingroup callback_api_helper
  */
 template <class Reactor>
 class ReactorPtr
@@ -149,6 +150,7 @@ class ReactorPtr
  * from their base equivalents.
  *
  * @since 3.5.0
+ * @ingroup callback_api_helper
  */
 template <class Reactor, class Allocator, class... Args,
           class = std::enable_if_t<!std::is_same_v<void, detail::ReactorExecutorTypeT<Reactor>>>>
@@ -169,6 +171,7 @@ template <class Reactor, class Allocator, class... Args,
  * from their base equivalents.
  *
  * @since 3.5.0
+ * @ingroup callback_api_helper
  */
 template <class Reactor, class Allocator, class... Args,
           class = std::enable_if_t<std::is_same_v<void, detail::ReactorExecutorTypeT<Reactor>>>>
@@ -187,6 +190,7 @@ template <class Reactor, class Allocator, class... Args,
  * from their base equivalents.
  *
  * @since 3.5.0
+ * @ingroup callback_api_helper
  */
 template <class Reactor, class... Args,
           class = std::enable_if_t<!std::is_same_v<void, detail::ReactorExecutorTypeT<Reactor>>>>
@@ -203,6 +207,7 @@ template <class Reactor, class... Args,
  * from their base equivalents.
  *
  * @since 3.5.0
+ * @ingroup callback_api_helper
  */
 template <class Reactor, class... Args,
           class = std::enable_if_t<std::is_same_v<void, detail::ReactorExecutorTypeT<Reactor>>>>

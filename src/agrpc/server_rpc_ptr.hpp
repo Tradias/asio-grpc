@@ -28,6 +28,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @brief Allocated ServerRPC created by register_callback_rpc_handler
  *
  * @since 2.8.0
+ * @ingroup server_rpc
  */
 template <class ServerRPCT>
 class ServerRPCPtr

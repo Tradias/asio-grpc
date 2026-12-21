@@ -1,8 +1,8 @@
-# CMake protobuf generate
+## `asio_grpc_protobuf_generate`
 
 @snippet{doc} AsioGrpcProtobufGenerator.cmake asio_grpc_protobuf_generate
 
-### Example
+## Example
 
 Given a CMake target called `target-option`:
 

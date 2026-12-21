@@ -28,7 +28,7 @@ void unary_call(example::v1::Example::Stub& stub, example::v1::Request request)
     auto& [req, context, rsp] = *state;
     req = std::move(request);
     agrpc::unary_call(&example::v1::Example::Stub::async::Unary, stub.async(), context, req, rsp,
-                      [state = std::move(state)](const grpc::Status& /*status*/) {});
+                      [state = std::move(state)](const grpc::Status&) {});
 }
 /* [client-rpc-unary-call] */
 

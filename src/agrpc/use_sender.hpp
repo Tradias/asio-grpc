@@ -32,6 +32,8 @@ AGRPC_NAMESPACE_BEGIN()
  * @snippet unifex_client.cpp unifex-server-streaming-client-side
  *
  * Note when using libunifex or stdexec exclusively then `agrpc::use_sender` is already the default completion token.
+ *
+ * @ingroup use_sender
  */
 struct UseSender
 {
@@ -51,6 +53,8 @@ struct UseSender
  * @link agrpc::UseSender
  * Sender completion token.
  * @endlink
+ *
+ * @ingroup use_sender
  */
 inline constexpr agrpc::UseSender use_sender{};
 

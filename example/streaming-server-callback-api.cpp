@@ -56,16 +56,14 @@ auto co_composed(Reactor& reactor, Function function, Args&&... args)
 class ExampleService final : public example::v1::Example::CallbackService
 {
   public:
-    using executor_type = asio::io_context::executor_type;
     using BidiReactor = agrpc::ServerBidiReactor<example::v1::Request, example::v1::Response>;
-    using Channel = asio::experimental::concurrent_channel<void(boost::system::error_code, example::v1::Request)>;
+    using Channel = asio::experimental::concurrent_channel<asio::io_context::executor_type,
+                                                           void(boost::system::error_code, example::v1::Request)>;
 
-    ExampleService(executor_type executor, asio::thread_pool& thread_pool)
-        : executor_(std::move(executor)), thread_pool_(thread_pool)
+    ExampleService(asio::io_context& io_context, asio::thread_pool& thread_pool)
+        : io_context_(io_context), thread_pool_(thread_pool)
     {
     }
-
-    executor_type get_executor() const noexcept { return executor_; }
 
     // begin-snippet: server-side-client-streaming-callback-coroutine
 
@@ -130,7 +128,7 @@ class ExampleService final : public example::v1::Example::CallbackService
         // Maximum number of requests that are buffered by the channel to enable backpressure.
         static constexpr auto MAX_BUFFER_SIZE = 2;
 
-        Channel channel{reactor.get_executor(), MAX_BUFFER_SIZE};
+        Channel channel{io_context_, MAX_BUFFER_SIZE};
 
         const auto reader = [&](auto state) -> void
         {
@@ -191,7 +189,7 @@ class ExampleService final : public example::v1::Example::CallbackService
     }
 
   private:
-    executor_type executor_;
+    asio::io_context& io_context_;
     asio::thread_pool& thread_pool_;
 };
 // ---------------------------------------------------
@@ -200,14 +198,10 @@ class ExampleService final : public example::v1::Example::CallbackService
 class ExampleExtService final : public example::v1::ExampleExt::CallbackService
 {
   public:
-    using executor_type = asio::io_context::executor_type;
-
-    ExampleExtService(executor_type executor, std::function<void()> shutdown)
-        : executor_(std::move(executor)), shutdown_(std::move(shutdown))
+    ExampleExtService(asio::io_context& io_context, std::function<void()> shutdown)
+        : io_context_(io_context), shutdown_(std::move(shutdown))
     {
     }
-
-    executor_type get_executor() const noexcept { return executor_; }
 
     // begin-snippet: server-side-notify-when-done-callback-coroutine
 
@@ -227,7 +221,7 @@ class ExampleExtService final : public example::v1::ExampleExt::CallbackService
         }
 
         auto& reactor = co_await agrpc::get_reactor;
-        asio::steady_timer timer{reactor.get_executor(), std::chrono::seconds(30)};
+        asio::steady_timer timer{io_context_, std::chrono::seconds(30)};
         while (true)
         {
             const auto [completion_order, timer_ec, finish_ec, finish_ok] =
@@ -265,7 +259,7 @@ class ExampleExtService final : public example::v1::ExampleExt::CallbackService
     }
 
   private:
-    executor_type executor_;
+    asio::io_context& io_context_;
     std::function<void()> shutdown_;
 };
 
@@ -330,9 +324,9 @@ int main(int argc, const char** argv)
 
     grpc::ServerBuilder builder;
     builder.AddListeningPort(host, grpc::InsecureServerCredentials());
-    ExampleService service{io_context.get_executor(), thread_pool};
+    ExampleService service{io_context, thread_pool};
     builder.RegisterService(&service);
-    ExampleExtService service_ext{io_context.get_executor(), [&]
+    ExampleExtService service_ext{io_context, [&]
                                   {
                                       server_shutdown->shutdown();
                                   }};

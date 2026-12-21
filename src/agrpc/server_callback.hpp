@@ -48,6 +48,7 @@ AGRPC_NAMESPACE_BEGIN()
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Executor>
 class BasicServerUnaryReactor : private grpc::ServerUnaryReactor, public detail::ReactorExecutorBase<Executor>
@@ -155,6 +156,7 @@ class BasicServerUnaryReactor : private grpc::ServerUnaryReactor, public detail:
  * @brief (experimental) Reactor for server-side, unary rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 using ServerUnaryReactor = BasicServerUnaryReactor<detail::DefaultReactorExecutor>;
 
@@ -165,6 +167,7 @@ using ServerUnaryReactor = BasicServerUnaryReactor<detail::DefaultReactorExecuto
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Executor>
 using BasicServerUnaryReactorBase = detail::RefCountedServerReactor<agrpc::BasicServerUnaryReactor<Executor>>;
@@ -173,6 +176,7 @@ using BasicServerUnaryReactorBase = detail::RefCountedServerReactor<agrpc::Basic
  * @brief (experimental) Reactor base class for server-side, unary rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReactorExecutor>;
 
@@ -196,6 +200,7 @@ using ServerUnaryReactorBase = BasicServerUnaryReactorBase<detail::DefaultReacto
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class RequestT, class Executor>
 class BasicServerReadReactor : private grpc::ServerReadReactor<RequestT>, public detail::ReactorExecutorBase<Executor>
@@ -336,6 +341,7 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<RequestT>, public
  * @brief (experimental) Reactor for server-side, client-streaming rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request>
 using ServerReadReactor = BasicServerReadReactor<Request, detail::DefaultReactorExecutor>;
@@ -347,6 +353,7 @@ using ServerReadReactor = BasicServerReadReactor<Request, detail::DefaultReactor
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request, class Executor>
 using BasicServerReadReactorBase = detail::RefCountedServerReactor<agrpc::BasicServerReadReactor<Request, Executor>>;
@@ -356,6 +363,7 @@ using BasicServerReadReactorBase = detail::RefCountedServerReactor<agrpc::BasicS
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request>
 using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::DefaultReactorExecutor>;
@@ -380,6 +388,7 @@ using ServerReadReactorBase = BasicServerReadReactorBase<Request, detail::Defaul
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class ResponseT, class Executor>
 class BasicServerWriteReactor : private grpc::ServerWriteReactor<ResponseT>,
@@ -535,6 +544,7 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<ResponseT>,
  * @brief (experimental) Reactor for server-side, server-streaming rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Response>
 using ServerWriteReactor = BasicServerWriteReactor<Response, detail::DefaultReactorExecutor>;
@@ -546,6 +556,7 @@ using ServerWriteReactor = BasicServerWriteReactor<Response, detail::DefaultReac
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Response, class Executor>
 using BasicServerWriteReactorBase = detail::RefCountedServerReactor<agrpc::BasicServerWriteReactor<Response, Executor>>;
@@ -555,6 +566,7 @@ using BasicServerWriteReactorBase = detail::RefCountedServerReactor<agrpc::Basic
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Response>
 using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::DefaultReactorExecutor>;
@@ -580,6 +592,7 @@ using ServerWriteReactorBase = BasicServerWriteReactorBase<Response, detail::Def
  * All. Cancellation will merely interrupt the act of waiting and does not cancel the underlying rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class RequestT, class ResponseT, class Executor>
 class BasicServerBidiReactor : private grpc::ServerBidiReactor<RequestT, ResponseT>,
@@ -768,6 +781,7 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<RequestT, Respons
  * @brief (experimental) Reactor for server-side, bidi-streaming rpcs (specialized on `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request, class Response>
 using ServerBidiReactor = BasicServerBidiReactor<Request, Response, detail::DefaultReactorExecutor>;
@@ -779,6 +793,7 @@ using ServerBidiReactor = BasicServerBidiReactor<Request, Response, detail::Defa
  * end of the rpc.
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request, class Response, class Executor>
 using BasicServerBidiReactorBase =
@@ -789,6 +804,7 @@ using BasicServerBidiReactorBase =
  * `asio::any_io_executor`)
  *
  * @since 3.5.0
+ * @ingroup server_callback
  */
 template <class Request, class Response>
 using ServerBidiReactorBase = BasicServerBidiReactorBase<Request, Response, detail::DefaultReactorExecutor>;

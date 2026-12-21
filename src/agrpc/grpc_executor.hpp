@@ -42,6 +42,8 @@ AGRPC_NAMESPACE_BEGIN()
  * TS](https://www.boost.org/doc/libs/1_86_0/doc/html/boost_asio/reference/Executor1.html#boost_asio.reference.Executor1.standard_executors)
  * and [Scheduler](https://github.com/facebookexperimental/libunifex/blob/main/doc/concepts.md#scheduler) requirements
  * and can therefore be used in places where Asio/libunifex expects an `Executor` or `Scheduler`.
+ *
+ * @ingroup grpc_context
  */
 template <class Allocator, std::uint32_t Options>
 class BasicGrpcExecutor
@@ -78,24 +80,21 @@ class BasicGrpcExecutor
     }
 
     constexpr BasicGrpcExecutor(agrpc::GrpcContext& grpc_context, const allocator_type& allocator) noexcept
-        : Base(&grpc_context, allocator){}
+        : Base(&grpc_context, allocator)
+    {
+    }
 
 #if defined(AGRPC_UNIFEX) || defined(AGRPC_STDEXEC) ||                     \
     (defined(AGRPC_BOOST_ASIO) && !defined(BOOST_ASIO_NO_TS_EXECUTORS)) || \
     (defined(AGRPC_STANDALONE_ASIO) && !defined(ASIO_NO_TS_EXECUTORS))
-          /**
-           * @brief Get the underlying GrpcContext
-           *
-           * Thread-safe
-           *
-           * Since 1.6.0 this function is hidden when `(BOOST_)ASIO_NO_TS_EXECUTORS` is defined.
-           */
-          [[nodiscard]] constexpr agrpc::GrpcContext
-          &
-          context() const noexcept
-    {
-        return *this->grpc_context();
-    }
+    /**
+     * @brief Get the underlying GrpcContext
+     *
+     * Thread-safe
+     *
+     * Since 1.6.0 this function is hidden when `(BOOST_)ASIO_NO_TS_EXECUTORS` is defined.
+     */
+    [[nodiscard]] constexpr agrpc::GrpcContext& context() const noexcept { return *this->grpc_context(); }
 #endif
 
     /**
@@ -492,6 +491,8 @@ class BasicGrpcExecutor
  * and
  * [blocking.never](https://www.boost.org/doc/libs/1_86_0/doc/html/boost_asio/reference/execution__blocking_t__never_t.html)
  * properties and uses the default allocator (`std::allocator<void>`).
+ *
+ * @ingroup grpc_context
  */
 using GrpcExecutor = agrpc::BasicGrpcExecutor<>;
 

@@ -45,6 +45,8 @@ AGRPC_NAMESPACE_BEGIN()
  * requirements and can therefore be used in all places where Asio expects an `ExecutionContext`.
  *
  * Performance recommendation: Use exactly one GrpcContext per thread.
+ *
+ * @ingroup grpc_context
  */
 class GrpcContext
 #if defined(AGRPC_STANDALONE_ASIO) || defined(AGRPC_BOOST_ASIO)

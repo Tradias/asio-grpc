@@ -50,6 +50,7 @@ AGRPC_NAMESPACE_BEGIN()
  * @param rpc_handler A callable that produces a sender
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <class ServerRPC, class RPCHandler>
 [[nodiscard]] detail::RPCHandlerSender<ServerRPC, RPCHandler> register_sender_rpc_handler(

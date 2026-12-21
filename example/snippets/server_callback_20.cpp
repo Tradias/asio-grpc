@@ -15,11 +15,44 @@
 #include "example/v1/example.grpc.pb.h"
 
 #include <agrpc/read.hpp>
-#include <agrpc/server_callback_coroutine.hpp>
 
-namespace asio = boost::asio;
+/* [server-callback-coro-main] */
+#include <agrpc/server_callback_coroutine.hpp>
+#include <grpcpp/server_builder.h>
 
 struct ExampleService final : example::v1::Example::CallbackService
+{
+    grpc::ServerReadReactor<example::v1::Request>* ClientStreaming(grpc::CallbackServerContext*,
+                                                                   example::v1::Response* response) override
+    {
+        example::v1::Request request;
+        while (co_await agrpc::read(request))
+        {
+            response->set_integer(response->integer() + request.integer());
+        }
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    }
+};
+
+int main()
+{
+    ExampleService example_service;
+    std::unique_ptr<grpc::Server> server;
+    {
+        grpc::ServerBuilder builder;
+        builder.AddListeningPort("0.0.0.0:50051", grpc::InsecureServerCredentials());
+        builder.RegisterService(&example_service);
+        server = builder.BuildAndStart();
+        if (!server)
+        {
+            return 1;
+        }
+    }
+    server->Wait();
+}
+/* [server-callback-coro-main] */
+
+struct ExampleService1 final : example::v1::Example::CallbackService
 {
     /* [server-rpc-unary-callback-coroutine] */
     grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext*, const example::v1::Request*,

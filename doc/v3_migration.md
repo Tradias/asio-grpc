@@ -1,5 +1,3 @@
-# V3 migration guide
-
 The following headers have been removed:
 
 `bind_allocator.hpp`, `cancel_safe.hpp`, `default_completion_token.hpp`, `get_completion_queue.hpp`, `grpc_initiate.hpp`, `grpc_stream.hpp`, `notify_when_done.hpp`, `repeatedly_request_context.hpp`, `repeatedly_request.hpp`, `rpc.hpp`, `use_awaitable.hpp`, `wait.hpp`

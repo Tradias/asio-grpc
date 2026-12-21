@@ -52,6 +52,7 @@ struct UseSender;
  * @c agrpc::ClientRPC<agrpc::ClientRPCType::GENERIC_STREAMING,Executor> <br>
  *
  * @since 2.6.0
+ * @ingroup client_rpc
  */
 template <auto PrepareAsync, class Executor = agrpc::BasicGrpcExecutor<>>
 class ClientRPC;
@@ -71,6 +72,7 @@ struct DefaultServerRPCTraits;
  * @c agrpc::ServerRPC<agrpc::ServerRPCType::GENERIC,TraitsT,Executor> <br>
  *
  * @since 2.7.0
+ * @ingroup server_rpc
  */
 template <auto RequestRPC, class Traits = agrpc::DefaultServerRPCTraits, class Executor = agrpc::BasicGrpcExecutor<>>
 class ServerRPC;

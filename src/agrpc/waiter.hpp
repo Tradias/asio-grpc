@@ -41,6 +41,7 @@ AGRPC_NAMESPACE_BEGIN()
  * `asio::any_io_executor`. Default: `agrpc::GrpcExecutor`
  *
  * @since 2.7.0 (and Boost.Asio 1.77.0)
+ * @ingroup grpc_context
  */
 template <class Signature, class Executor>
 class Waiter
