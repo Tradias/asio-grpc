@@ -138,7 +138,7 @@ Click on `snippet source` to jump to the code of an individual example.
 ```cpp
 // A simple client-streaming rpc handler using gRPC callback coroutines.
 ```
-<sup><a href='/example/streaming-server-callback-api.cpp#L70-L74' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-client-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/example/streaming-server-callback-api.cpp#L68-L72' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-client-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: server-side-server-streaming-callback-coroutine -->
@@ -146,7 +146,7 @@ Click on `snippet source` to jump to the code of an individual example.
 ```cpp
 // A simple server-streaming rpc handler using gRPC callback coroutines.
 ```
-<sup><a href='/example/streaming-server-callback-api.cpp#L98-L102' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-server-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/example/streaming-server-callback-api.cpp#L96-L100' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-server-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: server-side-bidirectional-streaming-callback-coroutine -->
@@ -155,7 +155,7 @@ Click on `snippet source` to jump to the code of an individual example.
 // The following bidirectional-streaming example shows how to dispatch requests to a thread_pool and write responses
 // back to the client.
 ```
-<sup><a href='/example/streaming-server-callback-api.cpp#L119-L124' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-bidirectional-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/example/streaming-server-callback-api.cpp#L117-L122' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-bidirectional-streaming-callback-coroutine' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: server-side-notify-when-done-callback-coroutine -->
@@ -164,7 +164,7 @@ Click on `snippet source` to jump to the code of an individual example.
 // A server-streaming rpc handler that sends a message every 30s but completes immediately if the client cancels the
 // rpc.
 ```
-<sup><a href='/example/streaming-server-callback-api.cpp#L212-L217' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-notify-when-done-callback-coroutine' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/example/streaming-server-callback-api.cpp#L206-L211' title='Snippet source file'>snippet source</a> | <a href='#snippet-server-side-notify-when-done-callback-coroutine' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 <!-- snippet: server-side-client-streaming -->
