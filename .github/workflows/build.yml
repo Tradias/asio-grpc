@@ -387,8 +387,8 @@ jobs:
       run: |
         cmake -E make_directory doxygen &&\
         cd doxygen &&\
-        wget --no-verbose https://github.com/doxygen/doxygen/releases/download/Release_1_14_0/doxygen-1.14.0.linux.bin.tar.gz &&\
-        tar xf doxygen-1.14.0.linux.bin.tar.gz --strip-components=1
+        wget --no-verbose https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz &&\
+        tar xf doxygen-1.18.0.linux.bin.tar.gz --strip-components=1
 
     - name: Set env
       run: echo "CLANG_PROGRAM=$(which clang++)" >> "$GITHUB_ENV"
