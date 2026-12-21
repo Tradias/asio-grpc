@@ -28,9 +28,6 @@ module;
 // specialised on, per [temp.spec.partial.general]/6 and [module.reach].
 
 #include <agrpc/asio_grpc.hpp>
-#include <agrpc/client_callback.hpp>
-#include <agrpc/reactor_ptr.hpp>
-#include <agrpc/server_callback.hpp>
 
 // ── Named module interface ────────────────────────────────────────────────────
 export module asio_grpc;
@@ -41,20 +38,32 @@ using agrpc::Alarm;
 using agrpc::allocate_reactor;
 using agrpc::BasicAlarm;
 using agrpc::BasicClientBidiReactor;
+using agrpc::BasicClientBidiReactorBase;
 using agrpc::BasicClientReadReactor;
+using agrpc::BasicClientReadReactorBase;
 using agrpc::BasicClientUnaryReactor;
+using agrpc::BasicClientUnaryReactorBase;
 using agrpc::BasicClientWriteReactor;
+using agrpc::BasicClientWriteReactorBase;
 using agrpc::BasicGrpcExecutor;
 using agrpc::BasicServerBidiReactor;
+using agrpc::BasicServerBidiReactorBase;
 using agrpc::BasicServerReadReactor;
+using agrpc::BasicServerReadReactorBase;
 using agrpc::BasicServerUnaryReactor;
+using agrpc::BasicServerUnaryReactorBase;
 using agrpc::BasicServerWriteReactor;
+using agrpc::BasicServerWriteReactorBase;
 using agrpc::ClientBidiReactor;
+using agrpc::ClientBidiReactorBase;
 using agrpc::ClientReadReactor;
+using agrpc::ClientReadReactorBase;
 using agrpc::ClientRPC;
 using agrpc::ClientRPCType;
 using agrpc::ClientUnaryReactor;
+using agrpc::ClientUnaryReactorBase;
 using agrpc::ClientWriteReactor;
+using agrpc::ClientWriteReactorBase;
 using agrpc::DefaultServerRPCTraits;
 using agrpc::GenericServerRPC;
 using agrpc::GenericStreamingClientRPC;
@@ -68,16 +77,21 @@ using agrpc::ReactorPtr;
 using agrpc::read;
 using agrpc::register_sender_rpc_handler;
 using agrpc::ServerBidiReactor;
+using agrpc::ServerBidiReactorBase;
 using agrpc::ServerReadReactor;
+using agrpc::ServerReadReactorBase;
 using agrpc::ServerRPC;
 using agrpc::ServerRPCPtr;
 using agrpc::ServerRPCType;
 using agrpc::ServerUnaryReactor;
+using agrpc::ServerUnaryReactorBase;
 using agrpc::ServerWriteReactor;
+using agrpc::ServerWriteReactorBase;
 using agrpc::unary_call;
 using agrpc::use_sender;
 using agrpc::UseSender;
 using agrpc::Waiter;
+using agrpc::write;
 
 #if defined(AGRPC_STANDALONE_ASIO) || defined(AGRPC_BOOST_ASIO)
 using agrpc::DefaultRunTraits;
