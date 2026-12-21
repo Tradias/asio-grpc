@@ -37,7 +37,7 @@ struct ServerCallbackStdexecTest : test::GrpcClientServerCallbackTest
     {
         Request request;
         Response response;
-        auto status = test::sync_wait(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(),
+        auto status = test::sync_wait(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, *stub->async(),
                                                         client_context, request, response, agrpc::use_sender));
         return std::pair{*std::move(status), std::move(response)};
     }
@@ -89,7 +89,7 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "unifex Unary callback stop client-
     unifex::inplace_stop_source stop;
     grpc::Status status;
     auto unary_call = unifex::with_query_value(
-        stdexec::then(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context,
+        stdexec::then(agrpc::unary_call(&test::v1::Test::Stub::async::Unary, *stub->async(), client_context,
                                         client_request, client_response, agrpc::use_sender),
                       [&](auto&& s)
                       {
@@ -188,7 +188,7 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback 
     };
     auto rpc = agrpc::make_reactor<agrpc::BasicClientWriteReactor<Request, void>>();
     test::set_default_deadline(rpc->context());
-    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, stub->async(), client_response);
+    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, *stub->async(), client_response);
     client_request.set_integer(1);
     rpc->initiate_write(client_request);
     CHECK(test::sync_wait(rpc->wait_for_write(agrpc::use_sender)));
@@ -224,7 +224,7 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback 
     };
     auto rpc = agrpc::make_reactor<agrpc::BasicClientWriteReactor<Request, void>>();
     test::set_default_deadline(rpc->context());
-    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, stub->async(), client_response);
+    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, *stub->async(), client_response);
     client_request.set_integer(1);
     rpc->initiate_write(client_request);
     CHECK(*test::sync_wait(rpc->wait_for_write(agrpc::use_sender)));

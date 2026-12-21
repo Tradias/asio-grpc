@@ -161,15 +161,15 @@ struct UnaryRequestSenderFunction
     template <class Receiver>
     void operator()(Receiver& receiver)
     {
-        (*stub_.*fn_)(&client_context_, &req_, &response_,
-                      [&receiver](grpc::Status status)
-                      {
-                          receiver.set_value(static_cast<grpc::Status&&>(status));
-                      });
+        (stub_.*fn_)(&client_context_, &req_, &response_,
+                     [&receiver](grpc::Status status)
+                     {
+                         receiver.set_value(static_cast<grpc::Status&&>(status));
+                     });
     }
 
     detail::AsyncUnaryFn<StubAsync, Request, Response> fn_;
-    StubAsync* stub_;
+    StubAsync& stub_;
     grpc::ClientContext& client_context_;
     const Request& req_;
     Response& response_;

@@ -43,7 +43,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr automatic cancellation
         return agrpc::make_reactor<agrpc::ServerUnaryReactor>(io_context.get_executor())->get();
     };
     std::promise<grpc::Status> p;
-    agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context, client_request,
+    agrpc::unary_call(&test::v1::Test::Stub::async::Unary, *stub->async(), client_context, client_request,
                       client_response,
                       [&](auto&& status)
                       {
@@ -69,7 +69,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr client-side cancellati
     };
     std::promise<grpc::Status> p;
     asio::cancellation_signal signal;
-    auto future = agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context, client_request,
+    auto future = agrpc::unary_call(&test::v1::Test::Stub::async::Unary, *stub->async(), client_context, client_request,
                                     client_response, asio::bind_cancellation_slot(signal.slot(), asio::use_future));
     std::this_thread::sleep_until(test::one_second_from_now());
     signal.emit(asio::cancellation_type::terminal);

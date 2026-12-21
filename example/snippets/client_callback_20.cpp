@@ -32,7 +32,7 @@ asio::awaitable<void> unary(ExampleStub& stub)
     example::v1::Request request;
     request.set_integer(42);
     example::v1::Response response;
-    const grpc::Status& status = co_await agrpc::unary_call(&ExampleStub::Unary, &stub, context, request, response);
+    const grpc::Status& status = co_await agrpc::unary_call(&ExampleStub::Unary, stub, context, request, response);
     if (!status.ok())
     {
         co_return;

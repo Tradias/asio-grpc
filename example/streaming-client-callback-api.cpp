@@ -35,8 +35,8 @@
 
 namespace asio = boost::asio;
 
-using ExampleStub = example::v1::Example::Stub;
-using ExampleExtStub = example::v1::ExampleExt::Stub;
+using ExampleStub = class example::v1::Example::Stub::async;
+using ExampleExtStub = class example::v1::ExampleExt::Stub::async;
 
 // Example showing some of the features of the client-side callback API of asio-grpc with Boost.Asio.
 
@@ -51,7 +51,7 @@ asio::awaitable<void> make_client_streaming_request(asio::io_context& io_context
     rpc->context().set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
 
     example::v1::Response response;
-    rpc->start(&ExampleStub::async::ClientStreaming, stub.async(), response);
+    rpc->start(&ExampleStub::ClientStreaming, stub, response);
 
     // Optionally read initial metadata first.
     const bool wait_ok = co_await rpc->wait_for_initial_metadata();
@@ -86,7 +86,7 @@ asio::awaitable<void> make_server_streaming_request(asio::io_context& io_context
 
     example::v1::Request request;
     request.set_integer(5);
-    rpc->start(&ExampleStub::async::ServerStreaming, stub.async(), request);
+    rpc->start(&ExampleStub::ServerStreaming, stub, request);
 
     example::v1::Response response;
 
@@ -111,7 +111,7 @@ asio::awaitable<void> make_server_streaming_notify_when_done_request(asio::io_co
 
     example::v1::Request request;
     request.set_integer(1);
-    rpc->start(&ExampleExtStub::async::ServerStreamingNotifyWhenDone, stub.async(), request);
+    rpc->start(&ExampleExtStub::ServerStreamingNotifyWhenDone, stub, request);
 
     example::v1::Response response;
     co_await agrpc::read(*rpc, response);
@@ -137,7 +137,7 @@ asio::awaitable<void> make_bidirectional_streaming_request(asio::io_context& io_
         io_context.get_executor());
     rpc->context().set_deadline(std::chrono::system_clock::now() + std::chrono::seconds(5));
 
-    rpc->start(&ExampleStub::async::BidirectionalStreaming, stub.async());
+    rpc->start(&ExampleStub::BidirectionalStreaming, stub);
 
     // Perform a request/response ping-pong.
     example::v1::Request request;
@@ -175,7 +175,7 @@ asio::awaitable<void> make_shutdown_request(ExampleExtStub& stub)
 
     google::protobuf::Empty response;
     const grpc::Status status =
-        co_await agrpc::unary_call(&ExampleExtStub::async::Shutdown, stub.async(), client_context, {}, response);
+        co_await agrpc::unary_call(&ExampleExtStub::Shutdown, stub, client_context, {}, response);
 
     if (status.ok())
     {
@@ -196,19 +196,19 @@ int main(int argc, const char** argv)
     const auto host = std::string("localhost:") + port;
 
     const auto channel = grpc::CreateChannel(host, grpc::InsecureChannelCredentials());
-    ExampleStub stub{channel};
-    ExampleExtStub stub_ext{channel};
+    example::v1::Example::Stub stub{channel};
+    example::v1::ExampleExt::Stub stub_ext{channel};
     asio::io_context io_context{1};
 
     asio::co_spawn(
         io_context,
         [&]() -> asio::awaitable<void>
         {
-            co_await make_client_streaming_request(io_context, stub);
-            co_await make_server_streaming_request(io_context, stub);
-            co_await make_server_streaming_notify_when_done_request(io_context, stub_ext);
-            co_await make_bidirectional_streaming_request(io_context, stub);
-            co_await make_shutdown_request(stub_ext);
+            co_await make_client_streaming_request(io_context, *stub.async());
+            co_await make_server_streaming_request(io_context, *stub.async());
+            co_await make_server_streaming_notify_when_done_request(io_context, *stub_ext.async());
+            co_await make_bidirectional_streaming_request(io_context, *stub.async());
+            co_await make_shutdown_request(*stub_ext.async());
         },
         example::RethrowFirstArg{});
 

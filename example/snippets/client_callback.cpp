@@ -20,25 +20,25 @@
 
 namespace asio = boost::asio;
 using error_code = boost::system::error_code;
+using ExampleStub = class example::v1::Example::Stub::async;
 
 /* [client-rpc-unary-call] */
-void unary_call(example::v1::Example::Stub& stub, example::v1::Request request)
+void unary_call(ExampleStub& stub, example::v1::Request request)
 {
     auto state = std::make_unique<std::tuple<example::v1::Request, grpc::ClientContext, example::v1::Response>>();
     auto& [req, context, rsp] = *state;
     req = std::move(request);
-    agrpc::unary_call(&example::v1::Example::Stub::async::Unary, stub.async(), context, req, rsp,
-                      [state = std::move(state)](const grpc::Status&) {});
+    agrpc::unary_call(&ExampleStub::Unary, stub, context, req, rsp, [state = std::move(state)](const grpc::Status&) {});
 }
 /* [client-rpc-unary-call] */
 
 /* [client-rpc-unary-callback] */
-void unary(asio::io_context& io_context, example::v1::Example::Stub& stub, const example::v1::Request& request)
+void unary(asio::io_context& io_context, ExampleStub& stub, const example::v1::Request& request)
 {
     auto ptr = agrpc::make_reactor<agrpc::ClientUnaryReactor>(io_context.get_executor());
     auto& rpc = *ptr;
     auto response = std::make_unique<example::v1::Response>();
-    rpc.start(&example::v1::Example::Stub::async::Unary, stub.async(), request, *response);
+    rpc.start(&ExampleStub::Unary, stub, request, *response);
     rpc.wait_for_initial_metadata(
         [ptr = std::move(ptr), response = std::move(response)](const error_code&, bool ok) mutable
         {
@@ -61,12 +61,12 @@ void unary(asio::io_context& io_context, example::v1::Example::Stub& stub, const
 /* [client-rpc-unary-callback] */
 
 /* [client-rpc-client-streaming-callback] */
-void client_streaming(asio::io_context& io_context, example::v1::Example::Stub& stub)
+void client_streaming(asio::io_context& io_context, ExampleStub& stub)
 {
     auto ptr = agrpc::make_reactor<agrpc::ClientWriteReactor<example::v1::Request>>(io_context.get_executor());
     auto& rpc = *ptr;
     auto response = std::make_unique<example::v1::Response>();
-    rpc.start(&example::v1::Example::Stub::async::ClientStreaming, stub.async(), *response);
+    rpc.start(&ExampleStub::ClientStreaming, stub, *response);
     auto request = std::make_unique<example::v1::Request>();
     rpc.initiate_write(*request);
     rpc.wait_for_write(
@@ -90,12 +90,12 @@ void client_streaming(asio::io_context& io_context, example::v1::Example::Stub& 
 /* [client-rpc-client-streaming-callback] */
 
 /* [client-rpc-server-streaming-callback] */
-void server_streaming(asio::io_context& io_context, example::v1::Example::Stub& stub)
+void server_streaming(asio::io_context& io_context, ExampleStub& stub)
 {
     auto ptr = agrpc::make_reactor<agrpc::ClientReadReactor<example::v1::Response>>(io_context.get_executor());
     auto& rpc = *ptr;
     auto request = std::make_unique<example::v1::Request>();
-    rpc.start(&example::v1::Example::Stub::async::ServerStreaming, stub.async(), *request);
+    rpc.start(&ExampleStub::async::ServerStreaming, stub, *request);
     auto response = std::make_unique<example::v1::Response>();
     rpc.initiate_read(*response);
     rpc.wait_for_read(
@@ -119,12 +119,12 @@ void server_streaming(asio::io_context& io_context, example::v1::Example::Stub& 
 /* [client-rpc-server-streaming-callback] */
 
 /* [client-rpc-bidi-streaming-callback] */
-void bidi_streaming(asio::io_context& io_context, example::v1::Example::Stub& stub)
+void bidi_streaming(asio::io_context& io_context, ExampleStub& stub)
 {
     auto ptr = agrpc::make_reactor<agrpc::ClientBidiReactor<example::v1::Request, example::v1::Response>>(
         io_context.get_executor());
     auto& rpc = *ptr;
-    rpc.start(&example::v1::Example::Stub::async::BidirectionalStreaming, stub.async());
+    rpc.start(&ExampleStub::BidirectionalStreaming, stub);
     auto request = std::make_unique<example::v1::Request>();
     rpc.initiate_write(*request);
     rpc.wait_for_write(

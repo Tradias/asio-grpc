@@ -40,7 +40,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine automatic cancel
     Request request;
     Response response;
     std::promise<grpc::Status> p;
-    agrpc::unary_call(&test::v1::Test::Stub::async::Unary, stub->async(), client_context, request, response,
+    agrpc::unary_call(&test::v1::Test::Stub::async::Unary, *stub->async(), client_context, request, response,
                       [&](auto&& status)
                       {
                           p.set_value(status);

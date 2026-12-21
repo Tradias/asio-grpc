@@ -79,10 +79,10 @@ class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync, class Request, class Response>
-    void start(detail::AsyncUnaryReactorFn<StubAsync, Request, Response> fn, StubAsync* stub, const Request& request,
+    void start(detail::AsyncUnaryReactorFn<StubAsync, Request, Response> fn, StubAsync& stub, const Request& request,
                Response& response)
     {
-        (*stub.*fn)(&this->context(), &request, &response, static_cast<grpc::ClientUnaryReactor*>(this));
+        (stub.*fn)(&this->context(), &request, &response, static_cast<grpc::ClientUnaryReactor*>(this));
         this->StartCall();
     }
 
@@ -219,10 +219,10 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync, class Response>
-    void start(detail::AsyncClientStreamingReactorFn<StubAsync, RequestT, Response> fn, StubAsync* stub,
+    void start(detail::AsyncClientStreamingReactorFn<StubAsync, RequestT, Response> fn, StubAsync& stub,
                Response& response)
     {
-        (*stub.*fn)(&this->context(), &response, static_cast<grpc::ClientWriteReactor<RequestT>*>(this));
+        (stub.*fn)(&this->context(), &response, static_cast<grpc::ClientWriteReactor<RequestT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -424,10 +424,10 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync, class Request>
-    void start(detail::AsyncServerStreamingReactorFn<StubAsync, Request, ResponseT> fn, StubAsync* stub,
+    void start(detail::AsyncServerStreamingReactorFn<StubAsync, Request, ResponseT> fn, StubAsync& stub,
                const Request& request)
     {
-        (*stub.*fn)(&this->context(), &request, static_cast<grpc::ClientReadReactor<ResponseT>*>(this));
+        (stub.*fn)(&this->context(), &request, static_cast<grpc::ClientReadReactor<ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -600,9 +600,9 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
      * @arg fn Pointer to the protoc generated `Stub::async::Method`.
      */
     template <class StubAsync>
-    void start(detail::AsyncBidiStreamingReactorFn<StubAsync, RequestT, ResponseT> fn, StubAsync* stub)
+    void start(detail::AsyncBidiStreamingReactorFn<StubAsync, RequestT, ResponseT> fn, StubAsync& stub)
     {
-        (*stub.*fn)(&this->context(), static_cast<grpc::ClientBidiReactor<RequestT, ResponseT>*>(this));
+        (stub.*fn)(&this->context(), static_cast<grpc::ClientBidiReactor<RequestT, ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
     }
@@ -792,7 +792,7 @@ using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, deta
  * @ingroup client_callback
  */
 template <class StubAsync, class Request, class Response, class CompletionToken = detail::DefaultCompletionTokenT<void>>
-auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync* stub,
+auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync& stub,
                 grpc::ClientContext& client_context, const Request& req, Response& response,
                 [[maybe_unused]] CompletionToken&& token = CompletionToken{})
 {
@@ -804,7 +804,7 @@ auto unary_call(detail::AsyncUnaryFn<StubAsync, Request, Response> fn, StubAsync
             {
                 (*st.*fn)(cc, rq, resp, detail::UnaryRequestCallback{*cc, static_cast<decltype(handler)&&>(handler)});
             },
-            token, stub, &client_context, &req, &response);
+            token, &stub, &client_context, &req, &response);
     }
     else
 #endif
