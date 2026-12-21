@@ -117,7 +117,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine read/send_initia
     rpc->context().AddMetadata("test", "a");
     Request request;
     Response response;
-    rpc->start(&test::v1::Test::Stub::async::Unary, stub->async(), request, response);
+    rpc->start(&test::v1::Test::Stub::async::Unary, *stub->async(), request, response);
     CHECK(rpc->wait_for_initial_metadata(asio::use_future).get());
     CHECK_EQ(0, rpc->context().GetServerInitialMetadata().find("test")->second.compare("a"));
     auto status = rpc->wait_for_finish(asio::use_future).get();
@@ -141,7 +141,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine")
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientWriteReactor<Request>>(io_context.get_executor());
     test::set_default_deadline(rpc->context());
-    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, stub->async(), client_response);
+    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, *stub->async(), client_response);
     client_request.set_integer(1);
     rpc->initiate_write(client_request);
     CHECK(rpc->wait_for_write(asio::use_future).get());
@@ -166,7 +166,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine cance
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientWriteReactor<Request>>(io_context.get_executor());
     test::set_default_deadline(rpc->context());
-    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, stub->async(), client_response);
+    rpc->start(&test::v1::Test::Stub::async::ClientStreaming, *stub->async(), client_response);
     client_request.set_integer(1);
     rpc->initiate_write(client_request);
     CHECK(rpc->wait_for_write(asio::use_future).get());
@@ -195,7 +195,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback coroutine")
     auto rpc = agrpc::make_reactor<agrpc::ClientReadReactor<Response>>(io_context.get_executor());
     test::set_default_deadline(rpc->context());
     client_request.set_integer(10);
-    rpc->start(&test::v1::Test::Stub::async::ServerStreaming, stub->async(), client_request);
+    rpc->start(&test::v1::Test::Stub::async::ServerStreaming, *stub->async(), client_request);
     rpc->initiate_read(client_response);
     CHECK(rpc->wait_for_read(asio::use_future).get());
     CHECK_EQ(1, client_response.integer());
@@ -276,7 +276,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback coroutine")
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientBidiReactor<Request, Response>>(io_context.get_executor());
     test::set_default_deadline(rpc->context());
-    rpc->start(&test::v1::Test::Stub::async::BidirectionalStreaming, stub->async());
+    rpc->start(&test::v1::Test::Stub::async::BidirectionalStreaming, *stub->async());
     rpc->initiate_read(client_response);
     client_request.set_integer(10);
     rpc->initiate_write(client_request);
