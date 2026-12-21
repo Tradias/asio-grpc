@@ -17,6 +17,8 @@ function(asio_grpc_add_documentation _asio_grpc_name)
 
     target_sources(${_asio_grpc_name} PRIVATE ${ARGN})
 
+    set_source_files_properties(${ARGN} PROPERTIES SKIP_UNITY_BUILD_INCLUSION on)
+
     target_link_libraries(${_asio_grpc_name} PRIVATE asio-grpc-example-helper asio-grpc-example-protos-cpp20
                                                      asio-grpc-compile-options-cpp20)
 endfunction()
