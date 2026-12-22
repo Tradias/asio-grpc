@@ -21,13 +21,12 @@
 #include <agrpc/detail/reactor_ptr_type.hpp>
 #include <agrpc/detail/ref_counted_reactor.hpp>
 #include <agrpc/server_callback.hpp>
-#include <boost/cobalt/op.hpp>
-#include <boost/cobalt/this_coro.hpp>
 
-#ifdef AGRPC_STANDALONE_ASIO
-#include <asio/system_executor.hpp>
-#else
+#ifdef AGRPC_BOOST_ASIO
 #include <boost/asio/system_executor.hpp>
+#include <boost/cobalt/op.hpp>
+#else
+#include <agrpc/use_sender.hpp>
 #endif
 
 #include <agrpc/detail/config.hpp>
@@ -110,16 +109,28 @@ class ServerReactorPromiseBase
 };
 
 template <class Reactor>
-class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<Reactor>,
+class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<Reactor>
+#ifdef AGRPC_BOOST_ASIO
+    ,
                                        public boost::cobalt::enable_await_deferred,
                                        public boost::cobalt::enable_await_executor<ServerReactorPromiseType<Reactor>>
+#endif
 {
   private:
     using Base = detail::ServerReactorPromiseBase<Reactor>;
     using Handle = std::coroutine_handle<ServerReactorPromiseType>;
 
+    static constexpr auto& COMPLETION_TOKEN =
+#ifdef AGRPC_BOOST_ASIO
+        boost::cobalt::use_op;
+#else
+        agrpc::use_sender;
+#endif
+
   public:
+#ifdef AGRPC_BOOST_ASIO
     using executor_type = typename Reactor::executor_type;
+#endif
 
     static void* operator new(std::size_t size) { return ::operator new(size); }
 
@@ -130,9 +141,14 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     }
 
     template <class Service, class... Args>
-    ServerReactorPromiseType(Service&& service, Args&&...)
+    ServerReactorPromiseType([[maybe_unused]] Service&& service, Args&&...)
     {
-        ReactorAccess::initialize_reactor(reactor(), assoc::get_associated_executor(service, asio::system_executor{}),
+        ReactorAccess::initialize_reactor(reactor(),
+#ifdef AGRPC_BOOST_ASIO
+                                          assoc::get_associated_executor(service, asio::system_executor{}),
+#else
+                                          detail::Empty{},
+#endif
                                           &deallocate);
     }
 
@@ -148,9 +164,11 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
     decltype(auto) get_executor() noexcept { return reactor().get_executor(); }
 
+#ifdef AGRPC_BOOST_ASIO
     using boost::cobalt::enable_await_deferred::await_transform;
 
     using boost::cobalt::enable_await_executor<ServerReactorPromiseType>::await_transform;
+#endif
 
     auto await_transform(detail::GetReactorArg) noexcept
     {
@@ -173,7 +191,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
     auto await_transform(detail::WaitForSendInitialMetadataArg) noexcept
     {
-        return reactor().wait_for_send_initial_metadata(boost::cobalt::use_op);
+        return await_transform(reactor().wait_for_send_initial_metadata(COMPLETION_TOKEN));
     }
 
     template <class Request>
@@ -183,7 +201,10 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
         return {};
     }
 
-    auto await_transform(detail::WaitForReadArg) noexcept { return reactor().wait_for_read(boost::cobalt::use_op); }
+    auto await_transform(detail::WaitForReadArg) noexcept
+    {
+        return await_transform(reactor().wait_for_read(COMPLETION_TOKEN));
+    }
 
     template <class Request>
     auto await_transform(detail::ReadArg<Request> arg) noexcept
@@ -199,7 +220,10 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
         return {};
     }
 
-    auto await_transform(detail::WaitForWriteArg) noexcept { return reactor().wait_for_write(boost::cobalt::use_op); }
+    auto await_transform(detail::WaitForWriteArg) noexcept
+    {
+        return await_transform(reactor().wait_for_write(COMPLETION_TOKEN));
+    }
 
     template <class Response>
     auto await_transform(detail::WriteArg<Response> arg) noexcept
@@ -214,13 +238,27 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
         return {};
     }
 
-    auto await_transform(detail::WaitForFinishArg) noexcept { return reactor().wait_for_finish(boost::cobalt::use_op); }
+    auto await_transform(detail::WaitForFinishArg) noexcept
+    {
+        return await_transform(reactor().wait_for_finish(COMPLETION_TOKEN));
+    }
 
     template <class Arg>
-    Arg&& await_transform(Arg&& arg) noexcept
+    decltype(auto) await_transform(Arg&& arg)
     {
-        return static_cast<Arg&&>(arg);
+        if constexpr (exec::is_sender_v<Arg>)
+        {
+            return exec::as_awaitable(static_cast<Arg&&>(arg), *this);
+        }
+        else
+        {
+            return static_cast<Arg&&>(arg);
+        }
     }
+
+    static std::coroutine_handle<> unhandled_done() noexcept { return std::noop_coroutine(); }
+
+    static std::coroutine_handle<> unhandled_stopped() noexcept { return std::noop_coroutine(); }
 
   private:
     using Base::reactor;

@@ -153,6 +153,12 @@ using tag_t = decltype(detail::tag_t_helper(CPO));
 struct inline_scheduler
 {
 };
+
+template <class Arg, class Promise>
+Arg&& as_awaitable(Arg&& arg, Promise&) noexcept
+{
+    return static_cast<Arg&&>(arg);
+}
 }  // namespace exec
 }  // namespace detail
 

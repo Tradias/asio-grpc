@@ -20,7 +20,9 @@
 
 #include <agrpc/client_callback.hpp>
 #include <agrpc/reactor_ptr.hpp>
+#include <agrpc/read.hpp>
 #include <agrpc/server_callback.hpp>
+#include <agrpc/server_callback_coroutine.hpp>
 
 #include <future>
 
@@ -166,25 +168,20 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Unary callback finish succ
 
 TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback coroutine")
 {
-    exec::async_scope scope;
     service.client_streaming = [&](grpc::CallbackServerContext*, Response*) -> grpc::ServerReadReactor<Request>*
     {
-        auto ptr = agrpc::make_reactor<agrpc::BasicServerReadReactor<Request, void>>();
-        auto* r = ptr->get();
-        test::scope_spawn_detached(scope,
-                                   [](auto self, auto reactor) -> exec::task<void>
-                                   {
-                                       reactor->initiate_read(self->server_request);
-                                       bool ok = co_await reactor->wait_for_read(agrpc::use_sender);
-                                       CHECK(ok);
-                                       CHECK_EQ(1, self->server_request.integer());
-                                       reactor->initiate_read(self->server_request);
-                                       ok = co_await reactor->wait_for_read(agrpc::use_sender);
-                                       CHECK(ok);
-                                       CHECK_EQ(2, self->server_request.integer());
-                                       reactor->initiate_finish(grpc::Status::OK);
-                                   }(this, std::move(ptr)));
-        return r;
+        co_await agrpc::initiate_read(server_request);
+        bool ok = co_await agrpc::wait_for_read;
+        CHECK(ok);
+        CHECK_EQ(1, server_request.integer());
+        ok = co_await agrpc::read(server_request);
+        CHECK(co_await stdexec::then(stdexec::just(),
+                                     [&]
+                                     {
+                                         return ok;
+                                     }));
+        CHECK_EQ(2, server_request.integer());
+        co_await agrpc::initiate_finish(grpc::Status::OK);
     };
     auto rpc = agrpc::make_reactor<agrpc::BasicClientWriteReactor<Request, void>>();
     test::set_default_deadline(rpc->context());
@@ -198,29 +195,19 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback 
     auto status = test::sync_wait(rpc->wait_for_finish(agrpc::use_sender));
     REQUIRE(status);
     CHECK_EQ(grpc::StatusCode::OK, status->error_code());
-    test::sync_wait(test::scope_on_empty(scope));
 }
 
 TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback coroutine cancel after write")
 {
-    exec::async_scope scope;
     service.client_streaming = [&](grpc::CallbackServerContext*, Response*) -> grpc::ServerReadReactor<Request>*
     {
-        auto ptr = agrpc::make_reactor<agrpc::BasicServerReadReactor<Request, void>>();
-        auto* r = ptr->get();
-        test::scope_spawn_detached(scope,
-                                   [](auto self, auto reactor) -> exec::task<void>
-                                   {
-                                       reactor->initiate_read(self->server_request);
-                                       bool ok = co_await reactor->wait_for_read(agrpc::use_sender);
-                                       self->server_done();
-                                       CHECK(ok);
-                                       CHECK_EQ(1, self->server_request.integer());
-                                       reactor->initiate_read(self->server_request);
-                                       ok = co_await reactor->wait_for_read(agrpc::use_sender);
-                                       CHECK_FALSE(ok);
-                                   }(this, std::move(ptr)));
-        return r;
+        bool ok = co_await agrpc::read(server_request);
+        server_done();
+        CHECK(ok);
+        CHECK_EQ(1, server_request.integer());
+        co_await agrpc::initiate_read(server_request);
+        ok = co_await agrpc::wait_for_read;
+        CHECK_FALSE(ok);
     };
     auto rpc = agrpc::make_reactor<agrpc::BasicClientWriteReactor<Request, void>>();
     test::set_default_deadline(rpc->context());
@@ -235,5 +222,4 @@ TEST_CASE_FIXTURE(ServerCallbackStdexecTest, "stdexec Client-streaming callback 
     auto status = test::sync_wait(rpc->wait_for_finish(agrpc::use_sender));
     test::sync_wait(rpc->wait_for_finish(agrpc::use_sender));
     CHECK_EQ(grpc::StatusCode::CANCELLED, status->error_code());
-    test::sync_wait(test::scope_on_empty(scope));
 }

@@ -1,5 +1,5 @@
 /**
- * @defgroup client_callback GRPC client using callback API
+ * @defgroup client_callback GRPC client using gRPC's callback API
  *
  * @brief Reactors for implementing clients using gRPC's callback API
 
@@ -16,7 +16,7 @@ See different rpc types:
  */
 
 /**
- * @defgroup server_callback GRPC server using callback API
+ * @defgroup server_callback GRPC server using gRPC's callback API
  *
  * @brief Reactors for implementing servers using gRPC's callback API
 
@@ -33,11 +33,11 @@ Then implement the rpcs:
  */
 
 /**
- * @defgroup server_callback_coroutine GRPC server using coroutine API
+ * @defgroup server_callback_coroutine GRPC server using coroutines
  *
  * @brief C++20 coroutine helpers for gRPC's callback API
 
-This API requires Boost.Cobalt and therefore only works with Boost.Asio (not standalone Asio).
+This API requires either stdexec/libunifex or Boost.Cobalt + Boost.Asio.
 
 Include `<agrpc/server_callback_coroutine.hpp>` to enable C++20 coroutines in gRPC services:
 
@@ -45,7 +45,7 @@ Include `<agrpc/server_callback_coroutine.hpp>` to enable C++20 coroutines in gR
  */
 
 /**
- * @defgroup callback_api_helper Callback API helper
+ * @defgroup callback_api_helper GRPC callback API helper
  *
  * @brief Helpers for client and server callback reactors
  */

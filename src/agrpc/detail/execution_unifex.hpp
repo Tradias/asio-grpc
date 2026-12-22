@@ -27,6 +27,10 @@
 #include <unifex/tag_invoke.hpp>
 #include <unifex/then.hpp>
 
+#if !UNIFEX_NO_COROUTINES
+#include <unifex/await_transform.hpp>
+#endif
+
 #include <agrpc/detail/config.hpp>
 
 AGRPC_NAMESPACE_BEGIN()
@@ -119,6 +123,14 @@ template <class Receiver>
 using env_of_t = decltype(exec::get_env(std::declval<Receiver>()));
 
 using ::unifex::tag_t;
+
+#if !UNIFEX_NO_COROUTINES
+template <class Arg, class Promise>
+decltype(auto) as_awaitable(Arg&& arg, Promise& promise)
+{
+    return ::unifex::await_transform(promise, static_cast<Arg&&>(arg));
+}
+#endif
 }  // namespace exec
 
 AGRPC_NAMESPACE_END

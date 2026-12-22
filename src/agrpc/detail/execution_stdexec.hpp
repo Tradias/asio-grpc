@@ -120,6 +120,8 @@ constexpr T tag_t_helper(const T&);
 
 template <auto& CPO>
 using tag_t = decltype(detail::tag_t_helper(CPO));
+
+using ::stdexec::as_awaitable;
 }  // namespace exec
 
 AGRPC_NAMESPACE_END
