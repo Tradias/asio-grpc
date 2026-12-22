@@ -162,9 +162,9 @@ struct WriteFn
      * @since 3.8.0
      */
     template <class Response>
-    detail::WriteArg<Response> operator()(Response& response) const noexcept
+    detail::WriteArg<Response> operator()(Response& response, grpc::WriteOptions options = {}) const noexcept
     {
-        return {response};
+        return {response, options};
     }
 };
 }  // namespace detail

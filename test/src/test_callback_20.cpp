@@ -146,8 +146,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Client-streaming callback coroutine")
     rpc->initiate_write(client_request);
     CHECK(rpc->wait_for_write(asio::use_future).get());
     client_request.set_integer(2);
-    rpc->initiate_write(client_request);
-    CHECK(rpc->wait_for_write(asio::use_future).get());
+    CHECK(agrpc::write(*rpc, client_request, grpc::WriteOptions{}.set_last_message(), asio::use_future).get());
     auto status = rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }
@@ -189,7 +188,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Server-streaming callback coroutine")
         co_await agrpc::initiate_write(server_response);
         CHECK(co_await agrpc::wait_for_write);
         server_response.set_integer(2);
-        CHECK(co_await agrpc::write(server_response));
+        CHECK(co_await agrpc::write(server_response, grpc::WriteOptions{}.set_last_message()));
         co_await agrpc::initiate_finish(grpc::Status::OK);
     };
     auto rpc = agrpc::make_reactor<agrpc::ClientReadReactor<Response>>(io_context.get_executor());

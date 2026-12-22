@@ -92,6 +92,7 @@ template <class Response>
 struct WriteArg
 {
     Response& response_;
+    grpc::WriteOptions options_;
 };
 
 template <class Reactor>
@@ -147,7 +148,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     }
 
     template <class Service, class... Args>
-    ServerReactorPromiseType([[maybe_unused]] Service&& service, Args&&...)
+    explicit ServerReactorPromiseType([[maybe_unused]] Service&& service, Args&&...)
     {
         ReactorAccess::initialize_reactor(reactor(),
 #if defined(AGRPC_BOOST_ASIO) || defined(AGRPC_STANDALONE_ASIO)
@@ -180,9 +181,9 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     {
         struct Awaitable
         {
-            bool await_ready() const noexcept { return true; }
+            constexpr bool await_ready() const noexcept { return true; }
             void await_suspend(std::coroutine_handle<>) const noexcept {}
-            Reactor& await_resume() const noexcept { return reactor_; }
+            constexpr Reactor& await_resume() const noexcept { return reactor_; }
 
             Reactor& reactor_;
         };
@@ -234,7 +235,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     template <class Response>
     auto await_transform(detail::WriteArg<Response> arg) noexcept
     {
-        reactor().initiate_write(arg.response_);
+        reactor().initiate_write(arg.response_, arg.options_);
         return await_transform(WaitForWriteArg{});
     }
 
