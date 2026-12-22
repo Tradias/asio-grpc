@@ -18,6 +18,8 @@
 #include <agrpc/detail/server_callback_coroutine.hpp>
 #include <grpcpp/server_context.h>
 
+#include <coroutine>
+
 #include <agrpc/detail/config.hpp>
 
 AGRPC_NAMESPACE_BEGIN()

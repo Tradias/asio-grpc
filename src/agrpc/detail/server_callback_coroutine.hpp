@@ -22,10 +22,16 @@
 #include <agrpc/detail/ref_counted_reactor.hpp>
 #include <agrpc/server_callback.hpp>
 
+#include <coroutine>
+
 #ifdef AGRPC_BOOST_ASIO
 #include <boost/asio/system_executor.hpp>
 #include <boost/cobalt/op.hpp>
 #else
+#ifdef AGRPC_STANDALONE_ASIO
+#include <asio/system_executor.hpp>
+#endif
+
 #include <agrpc/use_sender.hpp>
 #endif
 
@@ -144,7 +150,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     ServerReactorPromiseType([[maybe_unused]] Service&& service, Args&&...)
     {
         ReactorAccess::initialize_reactor(reactor(),
-#ifdef AGRPC_BOOST_ASIO
+#if defined(AGRPC_BOOST_ASIO) || defined(AGRPC_STANDALONE_ASIO)
                                           assoc::get_associated_executor(service, asio::system_executor{}),
 #else
                                           detail::Empty{},
