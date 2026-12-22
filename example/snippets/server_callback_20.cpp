@@ -15,6 +15,9 @@
 #include "example/v1/example.grpc.pb.h"
 
 #include <agrpc/read.hpp>
+#include <boost/asio/io_context.hpp>
+
+namespace asio = boost::asio;
 
 /* [server-callback-coro-main] */
 #include <agrpc/server_callback_coroutine.hpp>
@@ -32,6 +35,10 @@ struct ExampleService final : example::v1::Example::CallbackService
         }
         co_await agrpc::initiate_finish(grpc::Status::OK);
     }
+
+    // If provided, get_executor will be use to construct underlying reactors, otherwise asio::system_executor:
+    // using executor_type = asio::io_context::executor_type;
+    // executor_type get_executor() const;
 };
 
 int main()

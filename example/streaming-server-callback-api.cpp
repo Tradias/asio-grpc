@@ -21,6 +21,7 @@
 #include <agrpc/write.hpp>
 #include <boost/asio/as_tuple.hpp>
 #include <boost/asio/bind_executor.hpp>
+#include <boost/asio/bind_immediate_executor.hpp>
 #include <boost/asio/co_composed.hpp>
 #include <boost/asio/co_spawn.hpp>
 #include <boost/asio/deferred.hpp>
@@ -28,6 +29,7 @@
 #include <boost/asio/experimental/awaitable_operators.hpp>
 #include <boost/asio/experimental/concurrent_channel.hpp>
 #include <boost/asio/experimental/parallel_group.hpp>
+#include <boost/asio/inline_executor.hpp>
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/post.hpp>
 #include <boost/asio/signal_set.hpp>
@@ -56,10 +58,6 @@ auto co_composed(Reactor& reactor, Function function, Args&&... args)
 class ExampleService final : public example::v1::Example::CallbackService
 {
   public:
-    using BidiReactor = agrpc::ServerBidiReactor<example::v1::Request, example::v1::Response>;
-    using Channel = asio::experimental::concurrent_channel<asio::io_context::executor_type,
-                                                           void(boost::system::error_code, example::v1::Request)>;
-
     ExampleService(asio::io_context& io_context, asio::thread_pool& thread_pool)
         : io_context_(io_context), thread_pool_(thread_pool)
     {
@@ -123,25 +121,28 @@ class ExampleService final : public example::v1::Example::CallbackService
     grpc::ServerBidiReactor<example::v1::Request, example::v1::Response>* BidirectionalStreaming(
         grpc::CallbackServerContext*) override
     {
+        // The reactor got constructed with `asio::get_associated_executor(*this, asio::system_executor{})`
         auto& reactor = co_await agrpc::get_reactor;
 
         // Maximum number of requests that are buffered by the channel to enable backpressure.
         static constexpr auto MAX_BUFFER_SIZE = 2;
 
-        Channel channel{io_context_, MAX_BUFFER_SIZE};
+        asio::experimental::concurrent_channel<asio::io_context::executor_type,
+                                               void(boost::system::error_code, example::v1::Request)>
+            channel{io_context_, MAX_BUFFER_SIZE};
 
         const auto reader = [&](auto state) -> void
         {
             while (true)
             {
                 example::v1::Request request;
-                if (!co_await agrpc::read(reactor, request))
+                // In case of immediate completion we don't want the system executor to create a background thread
+                if (!co_await agrpc::read(reactor, request, asio::bind_immediate_executor(asio::inline_executor{})))
                 {
                     // Client is done writing.
                     break;
                 }
-                // Send request to writer. The `max_buffer_size` of the channel acts as
-                // backpressure.
+                // Send request to writer. The `max_buffer_size` of the channel acts as backpressure.
                 (void)co_await channel.async_send(boost::system::error_code{}, std::move(request), asio::as_tuple);
             }
             // Signal the writer to complete.
@@ -169,7 +170,7 @@ class ExampleService final : public example::v1::Example::CallbackService
 
                 // initiate_write() / wait_for_write() is thread-safe so we can interact
                 // with it from the thread_pool.
-                ok = co_await agrpc::write(reactor, response);
+                ok = co_await agrpc::write(reactor, response, asio::bind_immediate_executor(asio::inline_executor{}));
             }
             co_yield state.complete(ok);
         };
