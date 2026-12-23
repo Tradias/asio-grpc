@@ -132,11 +132,13 @@ class BasicServerUnaryReactor : private grpc::ServerUnaryReactor, public detail:
 
     BasicServerUnaryReactor() = default;
 
-    void on_user_done()
+    void on_user_done() { on_maybe_finish({grpc::StatusCode::CANCELLED, {}}); }
+
+    void on_maybe_finish(grpc::Status&& status)
     {
-        if (!data_.state_.is_finish_called())
+        if (!data_.state_.set_finish_called())
         {
-            initiate_finish({grpc::StatusCode::CANCELLED, {}});
+            this->Finish(static_cast<grpc::Status&&>(status));
         }
     }
 
@@ -316,11 +318,13 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<RequestT>, public
 
     BasicServerReadReactor() = default;
 
-    void on_user_done()
+    void on_user_done() { on_maybe_finish({grpc::StatusCode::CANCELLED, {}}); }
+
+    void on_maybe_finish(grpc::Status&& status)
     {
-        if (!data_.state_.is_finish_called())
+        if (!data_.state_.set_finish_called())
         {
-            initiate_finish({grpc::StatusCode::CANCELLED, {}});
+            this->Finish(static_cast<grpc::Status&&>(status));
         }
     }
 
@@ -520,11 +524,13 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<ResponseT>,
 
     BasicServerWriteReactor() = default;
 
-    void on_user_done()
+    void on_user_done() { on_maybe_finish({grpc::StatusCode::CANCELLED, {}}); }
+
+    void on_maybe_finish(grpc::Status&& status)
     {
-        if (!data_.state_.is_finish_called())
+        if (!data_.state_.set_finish_called())
         {
-            initiate_finish({grpc::StatusCode::CANCELLED, {}});
+            this->Finish(static_cast<grpc::Status&&>(status));
         }
     }
 
@@ -756,11 +762,13 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<RequestT, Respons
 
     BasicServerBidiReactor() = default;
 
-    void on_user_done()
+    void on_user_done() { on_maybe_finish({grpc::StatusCode::CANCELLED, {}}); }
+
+    void on_maybe_finish(grpc::Status&& status)
     {
-        if (!data_.state_.is_finish_called())
+        if (!data_.state_.set_finish_called())
         {
-            initiate_finish({grpc::StatusCode::CANCELLED, {}});
+            this->Finish(static_cast<grpc::Status&&>(status));
         }
     }
 

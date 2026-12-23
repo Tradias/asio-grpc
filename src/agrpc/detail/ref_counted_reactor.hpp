@@ -71,11 +71,13 @@ class RefCountedReactorBase : public Reactor
     void set_deallocate_function(ReactorDeallocateFn fn) noexcept { deallocate_ = fn; }
 
     template <class... Args>
-    void invoke_on_done(Args&&... args)
+    void done(Args&&... args)
     {
         Guard g{*this};
         this->on_done(static_cast<Args&&>(args)...);
     }
+
+    void maybe_finish(grpc::Status&& status) { this->on_maybe_finish(static_cast<grpc::Status&&>(status)); }
 
     std::atomic_size_t ref_count_{2};  // user + OnDone
     ReactorDeallocateFn deallocate_;
@@ -93,7 +95,7 @@ class RefCountedServerReactor : public RefCountedReactorBase<Reactor>
     template <class, class, bool>
     friend class detail::CompressedPair;
 
-    void OnDone() final { this->invoke_on_done(); }
+    void OnDone() final { this->done(); }
 };
 
 template <class Reactor>
@@ -108,7 +110,7 @@ class RefCountedClientReactor : public RefCountedReactorBase<Reactor>
     template <class, class, bool>
     friend class detail::CompressedPair;
 
-    void OnDone(const grpc::Status& status) final { this->invoke_on_done(status); }
+    void OnDone(const grpc::Status& status) final { this->done(status); }
 };
 }
 

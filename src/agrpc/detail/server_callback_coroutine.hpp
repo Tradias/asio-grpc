@@ -165,7 +165,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
     void return_void() const noexcept {}
 
-    void unhandled_exception() noexcept { finish({grpc::StatusCode::INTERNAL, "Unhandled exception"}); }
+    void unhandled_exception() noexcept { reactor().maybe_finish({grpc::StatusCode::INTERNAL, "Unhandled exception"}); }
 
     std::suspend_never final_suspend() const noexcept { return {}; }
 
@@ -241,7 +241,7 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
     std::suspend_never await_transform(detail::InitiateFinishArg arg) noexcept
     {
-        finish(std::move(arg.status_));
+        reactor().initiate_finish(std::move(arg.status_));
         return {};
     }
 
@@ -269,8 +269,6 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
   private:
     using Base::reactor;
-
-    void finish(grpc::Status&& status) { reactor().initiate_finish(static_cast<grpc::Status&&>(status)); }
 
     static void deallocate(void* ptr) noexcept
     {

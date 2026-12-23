@@ -68,12 +68,26 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine exception")
 {
     service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
-        co_await agrpc::get_reactor;
+        co_await agrpc::initiate_send_initial_metadata();
+        co_await agrpc::wait_for_send_initial_metadata;
         throw test::Exception{};
     };
     auto [status, response] = make_unary_request();
     CHECK_EQ(grpc::StatusCode::INTERNAL, status.error_code());
     CHECK_EQ("Unhandled exception", status.error_message());
+}
+
+TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine exception after finish")
+{
+    service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
+    {
+        co_await agrpc::initiate_send_initial_metadata();
+        co_await agrpc::wait_for_send_initial_metadata;
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+        throw test::Exception{};
+    };
+    auto [status, response] = make_unary_request();
+    CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }
 
 TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine finish successfully")

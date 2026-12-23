@@ -35,11 +35,19 @@ class ReactorRPCState
   public:
     [[nodiscard]] bool is_finish_called() const noexcept { return (state_ & FINISH_CALLED_BIT) != 0u; }
 
-    void set_finish_called() noexcept { state_ |= FINISH_CALLED_BIT; }
+    bool set_finish_called() noexcept
+    {
+        const auto old = state_.fetch_or(FINISH_CALLED_BIT);
+        return (old & FINISH_CALLED_BIT) != 0u;
+    }
 
     [[nodiscard]] bool is_cancelled() const noexcept { return (state_ & CANCELLED_BIT) != 0u; }
 
-    void set_cancelled() noexcept { state_ |= CANCELLED_BIT; }
+    bool set_cancelled() noexcept
+    {
+        const auto old = state_.fetch_or(CANCELLED_BIT);
+        return (old & CANCELLED_BIT) != 0u;
+    }
 
   private:
     std::atomic<std::uint8_t> state_{};
