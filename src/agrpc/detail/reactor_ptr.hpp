@@ -17,6 +17,7 @@
 
 #include <agrpc/detail/allocate.hpp>
 #include <agrpc/detail/forward.hpp>
+#include <agrpc/detail/reactor_ptr_type.hpp>
 #include <agrpc/detail/utility.hpp>
 
 #include <agrpc/detail/config.hpp>
@@ -25,7 +26,8 @@ AGRPC_NAMESPACE_BEGIN()
 
 namespace detail
 {
-using ReactorDeallocateFn = void (*)(void*) noexcept;
+template <class Reactor>
+using ReactorDeallocateFn = void (*)(Reactor*) noexcept;
 
 struct ReactorAccess
 {
@@ -52,7 +54,7 @@ struct ReactorAccess
         return Ptr{detail::allocate<ReactorPtrAllocation<typename Ptr::ValueType, Allocator>>(
                        allocator, allocator, static_cast<Args&&>(args)...)
                        .extract()
-                       ->get()};
+                       ->ptr()};
     }
 
     template <class Executor, class Arg>
@@ -67,15 +69,16 @@ struct ReactorAccess
     }
 
     template <class Executor>
-    static void destroy_executor(detail::ReactorExecutorBase<Executor>& base)
+    static void destroy_executor(detail::ReactorExecutorBase<Executor>& base) noexcept
     {
         base.executor_.~Executor();
     }
 
-    static void destroy_executor(detail::ReactorExecutorBase<void>&) {}
+    static void destroy_executor(detail::ReactorExecutorBase<void>&) noexcept {}
 
     template <class Reactor, class Executor>
-    static void initialize_reactor(Reactor& reactor, Executor&& executor, ReactorDeallocateFn deallocate)
+    static void initialize_reactor(detail::RefCountedReactorBase<Reactor>& reactor, Executor&& executor,
+                                   ReactorDeallocateFn<detail::RefCountedReactorBase<Reactor>> deallocate)
     {
         ReactorAccess::set_executor(reactor, static_cast<Executor&&>(executor));
         reactor.set_deallocate_function(deallocate);
@@ -83,27 +86,27 @@ struct ReactorAccess
 };
 
 template <class RefCountedReactor, class Allocator>
-class ReactorPtrAllocation
+class ReactorPtrAllocation : private RefCountedReactor, private detail::EmptyBaseOptimization<Allocator>
 {
   public:
     template <class Executor, class... Args>
     ReactorPtrAllocation(Allocator allocator, Executor&& executor, Args&&... args)
-        : value_(detail::SecondThenVariadic{}, static_cast<Allocator&&>(allocator), static_cast<Args&&>(args)...)
+        : RefCountedReactor(static_cast<Args&&>(args)...),
+          detail::EmptyBaseOptimization<Allocator>(static_cast<Allocator&&>(allocator))
     {
-        ReactorAccess::initialize_reactor(value_.first(), static_cast<Executor&&>(executor), &deallocate);
+        ReactorAccess::initialize_reactor(*this, static_cast<Executor&&>(executor), &deallocate);
     }
 
-    auto* get() noexcept { return &value_.first(); }
+    RefCountedReactor* ptr() noexcept { return this; }
 
   private:
-    static void deallocate(void* self) noexcept
+    static void deallocate(GetRefCountedReactorBaseT<RefCountedReactor>* ptr) noexcept
     {
-        auto* const ptr = static_cast<ReactorPtrAllocation*>(self);
-        ReactorAccess::destroy_executor(ptr->value_.first());
-        [[maybe_unused]] detail::AllocationGuard g{*ptr, ptr->value_.second()};
+        auto& self = *static_cast<ReactorPtrAllocation*>(ptr);
+        ReactorAccess::destroy_executor(*ptr);
+        [[maybe_unused]] detail::AllocationGuard g{self,
+                                                   static_cast<detail::EmptyBaseOptimization<Allocator>&>(self).get()};
     }
-
-    detail::CompressedPair<RefCountedReactor, Allocator> value_;
 };
 }
 

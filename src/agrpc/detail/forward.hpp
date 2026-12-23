@@ -200,7 +200,7 @@ template <class Executor>
 class RefCountedClientReactor;
 
 template <class Reactor>
-class ServerReactorPromiseType;
+union ServerReactorPromiseType;
 
 template <class Request>
 struct ReadArg;

@@ -150,7 +150,7 @@ using ClientUnaryReactor = BasicClientUnaryReactor<detail::DefaultReactorExecuto
  * @brief (experimental) Reactor base class for client-side, unary rpcs
  *
  * Base class that can be inherited from to attach data to a BasicClientUnaryReactor that will be kept alive until the
- * end of the rpc.
+ * end of the rpc. Derived class must not be final.
  *
  * @since 3.5.0
  * @ingroup client_callback
@@ -354,7 +354,7 @@ using ClientWriteReactor = BasicClientWriteReactor<Request, detail::DefaultReact
  * @brief (experimental) Reactor base class for client-side, client-streaming rpcs
  *
  * Base class that can be inherited from to attach data to a BasicClientWriteReactor that will be kept alive until the
- * end of the rpc.
+ * end of the rpc. Derived class must not be final.
  *
  * @since 3.5.0
  * @ingroup client_callback
@@ -524,7 +524,7 @@ using ClientReadReactor = BasicClientReadReactor<Response, detail::DefaultReacto
  * @brief (experimental) Reactor base class for client-side, server-streaming rpcs
  *
  * Base class that can be inherited from to attach data to a BasicClientReadReactor that will be kept alive until the
- * end of the rpc.
+ * end of the rpc. Derived class must not be final.
  *
  * @since 3.5.0
  * @ingroup client_callback
@@ -753,7 +753,7 @@ using ClientBidiReactor = BasicClientBidiReactor<Request, Response, detail::Defa
  * @brief (experimental) Reactor base class for client-side, bidi-streaming rpcs
  *
  * Base class that can be inherited from to attach data to a BasicClientBidiReactor that will be kept alive until the
- * end of the rpc.
+ * end of the rpc. Derived class must not be final.
  *
  * @since 3.5.0
  * @ingroup client_callback

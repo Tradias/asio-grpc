@@ -96,35 +96,10 @@ struct WriteArg
 };
 
 template <class Reactor>
-class ServerReactorPromiseBase
+union ServerReactorPromiseType
 {
   private:
     using R = detail::RefCountedReactorTypeT<Reactor>;
-
-  protected:
-    ~ServerReactorPromiseBase() {}
-
-    R& reactor() noexcept { return reactor_; }
-
-    void destruct_reactor() { reactor_.~R(); }
-
-  private:
-    union
-    {
-        R reactor_{detail::ReactorAccess::create<R>()};
-    };
-};
-
-template <class Reactor>
-class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<Reactor>
-#ifdef AGRPC_BOOST_ASIO
-    ,
-                                       public boost::cobalt::enable_await_deferred,
-                                       public boost::cobalt::enable_await_executor<ServerReactorPromiseType<Reactor>>
-#endif
-{
-  private:
-    using Base = detail::ServerReactorPromiseBase<Reactor>;
     using Handle = std::coroutine_handle<ServerReactorPromiseType>;
 
     static constexpr auto& COMPLETION_TOKEN =
@@ -144,13 +119,13 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     static void operator delete(void* ptr) noexcept
     {
         auto& self = Handle::from_address(ptr).promise();
-        self.reactor().decrement_ref_count();
+        self.reactor_.decrement_ref_count();
     }
 
     template <class Service, class... Args>
     explicit ServerReactorPromiseType([[maybe_unused]] Service&& service, Args&&...)
     {
-        ReactorAccess::initialize_reactor(reactor(),
+        ReactorAccess::initialize_reactor(reactor_,
 #if defined(AGRPC_BOOST_ASIO) || defined(AGRPC_STANDALONE_ASIO)
                                           assoc::get_associated_executor(service, asio::system_executor{}),
 #else
@@ -159,22 +134,31 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
                                           &deallocate);
     }
 
-    auto* get_return_object() noexcept { return reactor().get(); }
+    ~ServerReactorPromiseType() {}
+
+    auto* get_return_object() noexcept { return reactor_.get(); }
 
     std::suspend_never initial_suspend() const noexcept { return {}; }
 
     void return_void() const noexcept {}
 
-    void unhandled_exception() noexcept { reactor().maybe_finish({grpc::StatusCode::INTERNAL, "Unhandled exception"}); }
+    void unhandled_exception() noexcept { reactor_.maybe_finish({grpc::StatusCode::INTERNAL, "Unhandled exception"}); }
 
     std::suspend_never final_suspend() const noexcept { return {}; }
 
-    decltype(auto) get_executor() noexcept { return reactor().get_executor(); }
+    decltype(auto) get_executor() noexcept { return reactor_.get_executor(); }
 
 #ifdef AGRPC_BOOST_ASIO
-    using boost::cobalt::enable_await_deferred::await_transform;
+    template <class... Args, class Initiation, class... InitArgs>
+    auto await_transform(asio::deferred_async_operation<void(Args...), Initiation, InitArgs...> op)
+    {
+        return boost::cobalt::enable_await_deferred{}.await_transform(std::move(op));
+    }
 
-    using boost::cobalt::enable_await_executor<ServerReactorPromiseType>::await_transform;
+    auto await_transform(boost::cobalt::this_coro::executor_t v)
+    {
+        return boost::cobalt::enable_await_executor<ServerReactorPromiseType>{}.await_transform(v);
+    }
 #endif
 
     auto await_transform(detail::GetReactorArg) noexcept
@@ -187,67 +171,67 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
 
             Reactor& reactor_;
         };
-        return Awaitable{reactor()};
+        return Awaitable{reactor_};
     }
 
     std::suspend_never await_transform(detail::InitiateSendInitialMetadataArg) noexcept
     {
-        reactor().initiate_send_initial_metadata();
+        reactor_.initiate_send_initial_metadata();
         return {};
     }
 
     auto await_transform(detail::WaitForSendInitialMetadataArg) noexcept
     {
-        return await_transform(reactor().wait_for_send_initial_metadata(COMPLETION_TOKEN));
+        return await_transform(reactor_.wait_for_send_initial_metadata(COMPLETION_TOKEN));
     }
 
     template <class Request>
     std::suspend_never await_transform(detail::InitiateReadArg<Request> arg) noexcept
     {
-        reactor().initiate_read(arg.request_);
+        reactor_.initiate_read(arg.request_);
         return {};
     }
 
     auto await_transform(detail::WaitForReadArg) noexcept
     {
-        return await_transform(reactor().wait_for_read(COMPLETION_TOKEN));
+        return await_transform(reactor_.wait_for_read(COMPLETION_TOKEN));
     }
 
     template <class Request>
     auto await_transform(detail::ReadArg<Request> arg) noexcept
     {
-        reactor().initiate_read(arg.request_);
+        reactor_.initiate_read(arg.request_);
         return await_transform(WaitForReadArg{});
     }
 
     template <class Response>
     std::suspend_never await_transform(detail::InitiateWriteArg<Response> arg) noexcept
     {
-        reactor().initiate_write(arg.response_);
+        reactor_.initiate_write(arg.response_);
         return {};
     }
 
     auto await_transform(detail::WaitForWriteArg) noexcept
     {
-        return await_transform(reactor().wait_for_write(COMPLETION_TOKEN));
+        return await_transform(reactor_.wait_for_write(COMPLETION_TOKEN));
     }
 
     template <class Response>
     auto await_transform(detail::WriteArg<Response> arg) noexcept
     {
-        reactor().initiate_write(arg.response_, arg.options_);
+        reactor_.initiate_write(arg.response_, arg.options_);
         return await_transform(WaitForWriteArg{});
     }
 
     std::suspend_never await_transform(detail::InitiateFinishArg arg) noexcept
     {
-        reactor().initiate_finish(std::move(arg.status_));
+        reactor_.initiate_finish(std::move(arg.status_));
         return {};
     }
 
     auto await_transform(detail::WaitForFinishArg) noexcept
     {
-        return await_transform(reactor().wait_for_finish(COMPLETION_TOKEN));
+        return await_transform(reactor_.wait_for_finish(COMPLETION_TOKEN));
     }
 
     template <class Arg>
@@ -268,15 +252,17 @@ class ServerReactorPromiseType final : private detail::ServerReactorPromiseBase<
     static std::coroutine_handle<> unhandled_stopped() noexcept { return std::noop_coroutine(); }
 
   private:
-    using Base::reactor;
-
-    static void deallocate(void* ptr) noexcept
+    static void deallocate(detail::RefCountedReactorBase<Reactor>* ptr) noexcept
     {
-        auto& self = *static_cast<ServerReactorPromiseType*>(ptr);
-        ReactorAccess::destroy_executor(self.reactor());
-        self.destruct_reactor();
+        // static_assert(
+        //     std::is_pointer_interconvertible_with_class<ServerReactorPromiseType>(&ServerReactorPromiseType::reactor_));
+        auto& self = *reinterpret_cast<ServerReactorPromiseType*>(static_cast<R*>(ptr));
+        ReactorAccess::destroy_executor(*ptr);
+        self.reactor_.~R();
         ::operator delete(Handle::from_promise(self).address());
     }
+
+    R reactor_{detail::ReactorAccess::create<R>()};
 };
 }
 

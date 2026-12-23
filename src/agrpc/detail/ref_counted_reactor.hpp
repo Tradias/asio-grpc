@@ -44,7 +44,7 @@ class RefCountedReactorBase : public Reactor
     friend class detail::RefCountedClientReactor;
 
     template <class>
-    friend class detail::ServerReactorPromiseType;
+    friend union detail::ServerReactorPromiseType;
 
     struct Guard
     {
@@ -68,7 +68,7 @@ class RefCountedReactorBase : public Reactor
         }
     }
 
-    void set_deallocate_function(ReactorDeallocateFn fn) noexcept { deallocate_ = fn; }
+    void set_deallocate_function(ReactorDeallocateFn<RefCountedReactorBase> fn) noexcept { deallocate_ = fn; }
 
     template <class... Args>
     void done(Args&&... args)
@@ -80,7 +80,7 @@ class RefCountedReactorBase : public Reactor
     void maybe_finish(grpc::Status&& status) { this->on_maybe_finish(static_cast<grpc::Status&&>(status)); }
 
     std::atomic_size_t ref_count_{2};  // user + OnDone
-    ReactorDeallocateFn deallocate_;
+    ReactorDeallocateFn<RefCountedReactorBase> deallocate_;
 };
 
 template <class Reactor>

@@ -181,6 +181,37 @@ class CompressedPair<First, Second, false> final
 template <class First, class Second>
 CompressedPair(First, Second) -> CompressedPair<First, Second>;
 
+template <class T, bool = std::is_empty_v<T> && !std::is_final_v<T>>
+class EmptyBaseOptimization : private T
+{
+  public:
+    template <class... Args>
+    constexpr explicit EmptyBaseOptimization(Args&&... args) : T(static_cast<Args&&>(args)...)
+    {
+    }
+
+    constexpr T& get() noexcept { return static_cast<T&>(*this); }
+
+    constexpr const T& get() const noexcept { return static_cast<const T&>(*this); }
+};
+
+template <class T>
+class EmptyBaseOptimization<T, false>
+{
+  public:
+    template <class... Args>
+    constexpr explicit EmptyBaseOptimization(Args&&... args) : value_(static_cast<Args&&>(args)...)
+    {
+    }
+
+    constexpr T& get() noexcept { return value_; }
+
+    constexpr const T& get() const noexcept { return value_; }
+
+  private:
+    T value_;
+};
+
 template <class OnExit>
 class ScopeGuard
 {
