@@ -82,17 +82,12 @@ using RefCountedReactorTypeT = typename RefCountedReactorType<Reactor>::Type;
 
 struct GetRefCountedReactorBase
 {
-  private:
     template <class Reactor>
     static auto get(detail::RefCountedReactorBase<Reactor>*) -> detail::RefCountedReactorBase<Reactor>;
-
-  public:
-    template <class Reactor>
-    using Type = decltype(get(static_cast<Reactor*>(nullptr)));
 };
 
 template <class Reactor>
-using GetRefCountedReactorBaseT = typename GetRefCountedReactorBase::template Type<Reactor>;
+using GetRefCountedReactorBaseT = decltype(GetRefCountedReactorBase::get(static_cast<Reactor*>(nullptr)));
 }
 
 AGRPC_NAMESPACE_END
