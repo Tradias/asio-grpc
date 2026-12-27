@@ -154,8 +154,8 @@ struct WriteFn
     /**
      * @brief (experimental) Write to a streaming rpc within a callback coroutine
      *
-     * When awaited within a callback coroutine effectively performs `co_await initiate_write(response)` followed up
-     * `co_await wait_for_write`.
+     * When awaited within a callback coroutine effectively performs @link agrpc::initiate_write `co_await
+     * agrpc::initiate_write(response)` @endlink followed up `co_await agrpc::wait_for_write`.
      *
      * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine-short
      *

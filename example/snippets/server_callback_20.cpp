@@ -38,7 +38,7 @@ struct ExampleService final : example::v1::Example::CallbackService
 
     // If provided, get_executor will be use to construct underlying reactors, otherwise asio::system_executor:
     // using executor_type = asio::io_context::executor_type;
-    // executor_type get_executor() const;
+    // executor_type get_executor();
 };
 
 int main()

@@ -128,8 +128,8 @@ struct ReadFn
     /**
      * @brief (experimental) Read from a streaming rpc within a callback coroutine
      *
-     * When awaited within a callback coroutine effectively performs `co_await initiate_read(request)` followed up
-     * `co_await wait_for_read`.
+     * When awaited within a callback coroutine effectively performs @link agrpc::initiate_read `co_await
+     * agrpc::initiate_read(request)` @endlink followed up `co_await agrpc::wait_for_read`.
      *
      * @snippet server_callback_20.cpp server-rpc-client-streaming-callback-coroutine-short
      *
