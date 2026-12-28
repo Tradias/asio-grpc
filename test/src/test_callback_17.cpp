@@ -386,3 +386,24 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback ptr")
     auto status = rpc->wait_for_finish(asio::use_future).get();
     CHECK_EQ(grpc::StatusCode::OK, status.error_code());
 }
+
+TEST_CASE_FIXTURE(ServerCallbackTest, "Bidi-streaming callback ptr concurrent finish and release")
+{
+    service.bidirectional_streaming = [&](grpc::CallbackServerContext*) -> grpc::ServerBidiReactor<Request, Response>*
+    {
+        auto ptr = agrpc::make_reactor<agrpc::ServerBidiReactor<Request, Response>>(io_context.get_executor());
+        auto* reactor = ptr->get();
+        asio::post(io_context,
+                   [ptr = std::move(ptr)]() mutable
+                   {
+                       ptr->initiate_finish(grpc::Status::OK);
+                       ptr = {};
+                   });
+        return reactor;
+    };
+    auto rpc = agrpc::make_reactor<agrpc::ClientBidiReactor<Request, Response>>(io_context.get_executor());
+    test::set_default_deadline(rpc->context());
+    rpc->start(&test::v1::Test::Stub::async::BidirectionalStreaming, *stub->async());
+    auto status = rpc->wait_for_finish(asio::use_future).get();
+    CHECK_EQ(grpc::StatusCode::OK, status.error_code());
+}

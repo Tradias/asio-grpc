@@ -17,10 +17,9 @@
 
 #include <agrpc/detail/forward.hpp>
 #include <agrpc/detail/reactor_ptr.hpp>
+#include <agrpc/detail/split_ref_count.hpp>
 #include <agrpc/detail/utility.hpp>
 #include <grpcpp/support/status.h>
-
-#include <atomic>
 
 #include <agrpc/detail/config.hpp>
 
@@ -48,23 +47,25 @@ class RefCountedReactorBase : public Reactor
 
     struct Guard
     {
-        ~Guard() { self_.decrement_ref_count(); }
+        ~Guard()
+        {
+            if (self_.ref_count_.decrement_high())
+            {
+                self_.deallocate_(&self_);
+            }
+        }
 
         RefCountedReactorBase& self_;
     };
 
-    void increment_ref_count() noexcept { ++ref_count_; }
+    void increment_ref_count() noexcept { ref_count_.increment_low(); }
 
     void decrement_ref_count()
     {
-        const auto count = --ref_count_;
-        if (1 == count)
+        if (ref_count_.decrement_low())
         {
+            Guard g{*this};
             this->on_user_done();
-        }
-        else if (0 == count)
-        {
-            deallocate_(this);
         }
     }
 
@@ -79,7 +80,7 @@ class RefCountedReactorBase : public Reactor
 
     void maybe_finish(grpc::Status&& status) { this->on_maybe_finish(static_cast<grpc::Status&&>(status)); }
 
-    std::atomic_size_t ref_count_{2};  // user + OnDone
+    detail::SplitRefCount<2> ref_count_{2, 1};  // high: shared (user + OnDone), low: user_ref_count
     ReactorDeallocateFn<RefCountedReactorBase> deallocate_;
 };
 
