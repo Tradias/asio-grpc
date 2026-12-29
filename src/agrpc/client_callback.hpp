@@ -788,6 +788,7 @@ using ClientBidiReactorBase = BasicClientBidiReactorBase<Request, Response, deta
  * [grpc::ClientContext::TryCancel](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#abd0f6715c30287b75288015eee628984).
  * Operations are also cancelled when the deadline of the rpc has been reached (see
  * [grpc::ClientContext::set_deadline](https://grpc.github.io/grpc/cpp/classgrpc_1_1_client_context.html#ad4e16866fee3f6ee5a10efb5be6f4da6)).
+ * The caller must ensure that cancellation does not race with the destruction of the `client_context`.
  *
  * @since 3.5.0
  * @ingroup client_callback
