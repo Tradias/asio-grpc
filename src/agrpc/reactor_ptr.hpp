@@ -49,6 +49,16 @@ class ReactorPtr
      */
     ReactorPtr() = default;
 
+    /**
+     * @brief Construct from reactor
+     *
+     * @since 3.9.0
+     */
+    explicit ReactorPtr(Reactor& reactor) noexcept : ptr_(&static_cast<ValueType&>(reactor))
+    {
+        ptr_->increment_ref_count();
+    }
+
     ReactorPtr(const ReactorPtr& other) noexcept : ptr_(other.ptr_)
     {
         if (ptr_)

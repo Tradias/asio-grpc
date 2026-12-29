@@ -36,6 +36,37 @@ TEST_CASE("Destruct unused reactor")
     CHECK_NOTHROW(R{});
 }
 
+TEST_CASE_TEMPLATE("Reactor member functions", T, agrpc::ClientBidiReactorBase<test::msg::Request, test::msg::Response>,
+                   agrpc::ServerReadReactorBase<test::msg::Request>)
+{
+    struct R : T
+    {
+        explicit R(std::shared_ptr<int> i) : i{std::move(i)} {}
+        std::shared_ptr<int> i;
+    };
+    test::TrackedAllocation resource;
+    std::weak_ptr<int> i;
+    {
+        agrpc::ReactorPtr<R> ptr;
+        CHECK_FALSE(ptr);
+        CHECK((std::is_same_v<R&, decltype(*ptr)>));
+        {
+            auto ptr2 = agrpc::allocate_reactor<R>(test::TrackingAllocator<>{resource}, asio::system_executor{},
+                                                   std::make_shared<int>(42));
+            ptr = agrpc::ReactorPtr<R>{ptr2};
+            CHECK_EQ(ptr, ptr2);
+            CHECK_EQ(42, *ptr->i);
+            ptr = agrpc::ReactorPtr<R>{};
+            CHECK_FALSE(ptr);
+            ptr = agrpc::ReactorPtr<R>{*ptr2};
+        }
+        CHECK_EQ(42, *ptr->i);
+        i = ptr->i;
+    }
+    CHECK(i.expired());
+    CHECK_EQ(resource.bytes_allocated, resource.bytes_deallocated);
+}
+
 TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr automatic cancellation")
 {
     service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
@@ -115,13 +146,9 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback ptr finish successfully")
     {
         struct MyReactor : agrpc::ServerUnaryReactorBase
         {
-            explicit MyReactor(int integer) : integer_(integer) {}
-
-            int integer_;
         };
-        auto ptr = agrpc::allocate_reactor<MyReactor>(get_allocator(), io_context.get_executor(), 42);
-        MyReactor& r = *ptr;
-        response->set_integer(r.integer_);
+        auto ptr = agrpc::allocate_reactor<MyReactor>(get_allocator(), io_context.get_executor());
+        response->set_integer(42);
         ptr->initiate_finish(grpc::Status::OK);
         if (use_wait_for_finish)
         {
