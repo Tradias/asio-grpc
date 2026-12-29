@@ -20,7 +20,33 @@ An [Executor, Networking TS](https://www.boost.org/doc/libs/1_86_0/doc/html/boos
 
 Hello world using C++20 coroutines:
 
-snippet: hello-world
+<!-- snippet: hello-world -->
+<a id='snippet-hello-world'></a>
+```cpp
+struct ExampleService final : example::v1::Example::CallbackService
+{
+    grpc::ServerReadReactor<example::v1::Request>* ClientStreaming(grpc::CallbackServerContext*,
+                                                                   example::v1::Response* response) override
+    {
+        example::v1::Request request;
+        while (co_await agrpc::read(request))
+        {
+            response->set_integer(response->integer() + request.integer());
+        }
+        co_await agrpc::initiate_finish(grpc::Status::OK);
+    }
+};
+
+ExampleService service;
+std::unique_ptr<grpc::Server> server;
+grpc::ServerBuilder builder;
+builder.AddListeningPort("0.0.0.0:50051", grpc::InsecureServerCredentials());
+builder.RegisterService(&service);
+server = builder.BuildAndStart();
+server->Wait();
+```
+<sup><a href='/example/snippets/server_callback_20.cpp#L115-L137' title='Snippet source file'>snippet source</a> | <a href='#snippet-hello-world' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 # Requirements
 
