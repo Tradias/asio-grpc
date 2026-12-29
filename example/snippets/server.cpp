@@ -76,31 +76,6 @@ void health_check_service()
     /* [add-health-check-service] */
 }
 
-void server_main()
-{
-    example::v1::Example::AsyncService service;
-    std::unique_ptr<grpc::Server> server;
-
-    grpc::ServerBuilder builder;
-    agrpc::GrpcContext grpc_context{builder.AddCompletionQueue()};
-
-    builder.AddListeningPort("0.0.0.0:50051", grpc::InsecureServerCredentials());
-    builder.RegisterService(&service);
-    server = builder.BuildAndStart();
-
-    std::optional guard{asio::require(grpc_context.get_executor(), asio::execution::outstanding_work_t::tracked)};
-    asio::co_spawn(
-        grpc_context,
-        [&]() -> asio::awaitable<void>
-        {
-            co_return;
-        },
-        asio::detached);
-
-    grpc_context.run();
-    server->Shutdown();
-}
-
 void register_handlers(agrpc::GrpcContext&, example::v1::Example::AsyncService&) {}
 
 void server_main_cheat_sheet()

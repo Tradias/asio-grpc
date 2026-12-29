@@ -18,31 +18,9 @@ An [Executor, Networking TS](https://www.boost.org/doc/libs/1_86_0/doc/html/boos
 
 # Example
 
-Hello world client using C++20 coroutines. Other Asio completion tokens are supported as well.
+Hello world using C++20 coroutines:
 
-<!-- snippet: client-side-hello-world -->
-<a id='snippet-client-side-hello-world'></a>
-```cpp
-helloworld::Greeter::Stub stub(grpc::CreateChannel("localhost:50051", grpc::InsecureChannelCredentials()));
-agrpc::GrpcContext grpc_context;
-asio::co_spawn(
-    grpc_context,
-    [&]() -> asio::awaitable<void>
-    {
-        using RPC = agrpc::ClientRPC<&helloworld::Greeter::Stub::PrepareAsyncSayHello>;
-        grpc::ClientContext client_context;
-        helloworld::HelloRequest request;
-        request.set_name("world");
-        helloworld::HelloReply response;
-        const grpc::Status status =
-            co_await RPC::request(grpc_context, stub, client_context, request, response, asio::use_awaitable);
-        assert(status.ok());
-    },
-    asio::detached);
-grpc_context.run();
-```
-<sup><a href='/example/snippets/client.cpp#L83-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-client-side-hello-world' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
+snippet: hello-world
 
 # Requirements
 

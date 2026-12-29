@@ -14,7 +14,9 @@
 
 #include "example/v1/example.grpc.pb.h"
 
+#include <agrpc/reactor_ptr.hpp>
 #include <agrpc/read.hpp>
+#include <agrpc/server_callback.hpp>
 #include <boost/asio/io_context.hpp>
 
 namespace asio = boost::asio;
@@ -107,3 +109,30 @@ struct ExampleService2 final : example::v1::Example::CallbackService
     }
     /* [server-rpc-client-streaming-callback-coroutine-short] */
 };
+
+void server_main()
+{
+    // begin-snippet: hello-world
+    struct ExampleService final : example::v1::Example::CallbackService
+    {
+        grpc::ServerReadReactor<example::v1::Request>* ClientStreaming(grpc::CallbackServerContext*,
+                                                                       example::v1::Response* response) override
+        {
+            example::v1::Request request;
+            while (co_await agrpc::read(request))
+            {
+                response->set_integer(response->integer() + request.integer());
+            }
+            co_await agrpc::initiate_finish(grpc::Status::OK);
+        }
+    };
+
+    ExampleService service;
+    std::unique_ptr<grpc::Server> server;
+    grpc::ServerBuilder builder;
+    builder.AddListeningPort("0.0.0.0:50051", grpc::InsecureServerCredentials());
+    builder.RegisterService(&service);
+    server = builder.BuildAndStart();
+    server->Wait();
+    // end-snippet
+}
