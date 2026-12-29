@@ -22,6 +22,7 @@
 #include <agrpc/detail/forward.hpp>
 #include <agrpc/detail/reactor_client_context_base.hpp>
 #include <agrpc/detail/reactor_executor_base.hpp>
+#include <agrpc/detail/reactor_ptr.hpp>
 #include <agrpc/detail/sender_create.hpp>
 #include <agrpc/detail/use_sender.hpp>
 #include <grpcpp/generic/generic_stub_callback.h>
@@ -84,6 +85,7 @@ class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
     {
         (stub.*fn)(&this->context(), &request, &response, static_cast<grpc::ClientUnaryReactor*>(this));
         this->StartCall();
+        detail::ReactorAccess::rpc_started(*this);
     }
 
     template <class Request, class Response>
@@ -93,6 +95,7 @@ class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
         stub.PrepareUnaryCall(&this->context(), method, options, &request, &response,
                               static_cast<grpc::ClientUnaryReactor*>(this));
         this->StartCall();
+        detail::ReactorAccess::rpc_started(*this);
     }
 
     /**
@@ -225,6 +228,8 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
         (stub.*fn)(&this->context(), &response, static_cast<grpc::ClientWriteReactor<RequestT>*>(this));
         this->AddHold();
         this->StartCall();
+        data_.is_started_.store(true, std::memory_order_relaxed);
+        detail::ReactorAccess::rpc_started(*this);
     }
 
     /**
@@ -333,7 +338,7 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
 
     void remove_hold()
     {
-        if (!data_.is_hold_removed_.exchange(true, std::memory_order_relaxed))
+        if (data_.is_started_.exchange(false, std::memory_order_relaxed))
         {
             this->RemoveHold();
         }
@@ -431,6 +436,8 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
         (stub.*fn)(&this->context(), &request, static_cast<grpc::ClientReadReactor<ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
+        data_.is_started_.store(true, std::memory_order_relaxed);
+        detail::ReactorAccess::rpc_started(*this);
     }
 
     /**
@@ -503,7 +510,7 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
 
     void remove_hold()
     {
-        if (!data_.is_hold_removed_.exchange(true, std::memory_order_relaxed))
+        if (data_.is_started_.exchange(false, std::memory_order_relaxed))
         {
             this->RemoveHold();
         }
@@ -606,6 +613,8 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
         (stub.*fn)(&this->context(), static_cast<grpc::ClientBidiReactor<RequestT, ResponseT>*>(this));
         this->AddHold();
         this->StartCall();
+        data_.is_started_.store(true, std::memory_order_relaxed);
+        detail::ReactorAccess::rpc_started(*this);
     }
 
     /**
@@ -732,7 +741,7 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
 
     void remove_hold()
     {
-        if (!data_.is_hold_removed_.exchange(true, std::memory_order_relaxed))
+        if (data_.is_started_.exchange(false, std::memory_order_relaxed))
         {
             this->RemoveHold();
         }

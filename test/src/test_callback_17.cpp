@@ -64,6 +64,7 @@ TEST_CASE_TEMPLATE("Reactor member functions", T, agrpc::ClientBidiReactorBase<t
         i = ptr->i;
     }
     CHECK(i.expired());
+    CHECK_GT(resource.bytes_allocated, 0);
     CHECK_EQ(resource.bytes_allocated, resource.bytes_deallocated);
 }
 

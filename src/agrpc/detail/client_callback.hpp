@@ -192,7 +192,7 @@ struct ClientWriteReactorDataBase
     bool ok_initial_metadata_{};
     bool ok_write_{};
     bool ok_writes_done_{};
-    std::atomic_bool is_hold_removed_{};
+    std::atomic_bool is_started_{};
 };
 
 static_assert(std::is_standard_layout_v<ClientWriteReactorDataBase>);
@@ -211,7 +211,7 @@ struct ClientReadReactorDataBase
     detail::OffsetManualResetEvent<void(bool), OFFSET_MANUAL_RESET_EVENT_SIZE + sizeof(bool)> read_{};
     bool ok_initial_metadata_{};
     bool ok_read_{};
-    std::atomic_bool is_hold_removed_{};
+    std::atomic_bool is_started_{};
 };
 
 static_assert(std::is_standard_layout_v<ClientReadReactorDataBase>);
@@ -233,7 +233,7 @@ struct ClientBidiReactorDataBase
     bool ok_read_{};
     bool ok_write_{};
     bool ok_writes_done_{};
-    std::atomic_bool is_hold_removed_{};
+    std::atomic_bool is_started_{};
 };
 
 static_assert(std::is_standard_layout_v<ClientBidiReactorDataBase>);

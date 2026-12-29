@@ -83,6 +83,12 @@ struct ReactorAccess
         ReactorAccess::set_executor(reactor, static_cast<Executor&&>(executor));
         reactor.set_deallocate_function(deallocate);
     }
+
+    template <class Reactor>
+    static void rpc_started(Reactor& reactor) noexcept
+    {
+        static_cast<detail::RefCountedReactorBase<Reactor>&>(reactor).rpc_started();
+    }
 };
 
 template <class RefCountedReactor, class Allocator>

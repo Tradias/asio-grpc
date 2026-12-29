@@ -19,6 +19,7 @@
 #include <agrpc/detail/default_completion_token.hpp>
 #include <agrpc/detail/forward.hpp>
 #include <agrpc/detail/reactor_executor_base.hpp>
+#include <agrpc/detail/reactor_ptr.hpp>
 #include <agrpc/detail/ref_counted_reactor.hpp>
 #include <agrpc/detail/server_callback.hpp>
 #include <grpcpp/support/server_callback.h>
@@ -70,10 +71,14 @@ class BasicServerUnaryReactor : private grpc::ServerUnaryReactor, public detail:
     /**
      * @brief Get underlying gRPC reactor
      *
-     * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
-     * behavior.
+     * The returned object must be passed to the gRPC library. Invoking any of its functions may result in undefined
+     * behavior. This function may only be called once.
      */
-    [[nodiscard]] grpc::ServerUnaryReactor* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerUnaryReactor* get() noexcept
+    {
+        detail::ReactorAccess::rpc_started(*this);
+        return this;
+    }
 
     /**
      * @brief Send initial metadata
@@ -230,10 +235,14 @@ class BasicServerReadReactor : private grpc::ServerReadReactor<RequestT>, public
     /**
      * @brief Get underlying gRPC reactor
      *
-     * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
-     * behavior.
+     * The returned object must be passed to the gRPC library. Invoking any of its functions may result in undefined
+     * behavior. This function may only be called once.
      */
-    [[nodiscard]] grpc::ServerReadReactor<RequestT>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerReadReactor<RequestT>* get() noexcept
+    {
+        detail::ReactorAccess::rpc_started(*this);
+        return this;
+    }
 
     /**
      * @brief Send initial metadata
@@ -422,10 +431,14 @@ class BasicServerWriteReactor : private grpc::ServerWriteReactor<ResponseT>,
     /**
      * @brief Get underlying gRPC reactor
      *
-     * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
-     * behavior.
+     * The returned object must be passed to the gRPC library. Invoking any of its functions may result in undefined
+     * behavior. This function may only be called once.
      */
-    [[nodiscard]] grpc::ServerWriteReactor<ResponseT>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerWriteReactor<ResponseT>* get() noexcept
+    {
+        detail::ReactorAccess::rpc_started(*this);
+        return this;
+    }
 
     /**
      * @brief Send initial metadata
@@ -634,10 +647,14 @@ class BasicServerBidiReactor : private grpc::ServerBidiReactor<RequestT, Respons
     /**
      * @brief Get underlying gRPC reactor
      *
-     * The returned object should be passed to the gRPC library. Invoking any of its functions may result in undefined
-     * behavior.
+     * The returned object must be passed to the gRPC library. Invoking any of its functions may result in undefined
+     * behavior. This function may only be called once.
      */
-    [[nodiscard]] grpc::ServerBidiReactor<RequestT, ResponseT>* get() noexcept { return this; }
+    [[nodiscard]] grpc::ServerBidiReactor<RequestT, ResponseT>* get() noexcept
+    {
+        detail::ReactorAccess::rpc_started(*this);
+        return this;
+    }
 
     /**
      * @brief Send initial metadata

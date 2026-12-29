@@ -58,6 +58,8 @@ class RefCountedReactorBase : public Reactor
         RefCountedReactorBase& self_;
     };
 
+    void rpc_started() noexcept { ref_count_.increment_high(); }
+
     void increment_ref_count() noexcept { ref_count_.increment_low(); }
 
     void decrement_ref_count()
@@ -80,7 +82,7 @@ class RefCountedReactorBase : public Reactor
 
     void maybe_finish(grpc::Status&& status) { this->on_maybe_finish(static_cast<grpc::Status&&>(status)); }
 
-    detail::SplitRefCount<2> ref_count_{2, 1};  // high: shared (user + OnDone), low: user_ref_count
+    detail::SplitRefCount<2> ref_count_{1, 1};  // high: shared (user + OnDone once rpc is started), low: user
     ReactorDeallocateFn<RefCountedReactorBase> deallocate_;
 };
 
