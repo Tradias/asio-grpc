@@ -43,6 +43,9 @@ using associated_allocator_t = decltype(exec::get_allocator(std::declval<T>()));
 inline const auto& get_associated_executor = exec::get_scheduler;
 
 inline const auto& get_associated_allocator = exec::get_allocator;
+
+template <class T>
+using recycling_allocator = std::allocator<T>;
 }
 
 template <class Executor>

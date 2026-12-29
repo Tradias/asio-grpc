@@ -102,7 +102,7 @@ class UnaryRequestCallback
         }
         else
         {
-            auto allocator = assoc::get_associated_allocator(handler);
+            auto allocator = assoc::get_associated_allocator(handler, assoc::recycling_allocator<void>{});
             return std::allocate_shared<State>(allocator, static_cast<CompletionHandler&&>(handler));
         }
     }

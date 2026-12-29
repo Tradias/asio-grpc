@@ -43,6 +43,10 @@
 #include <asio/bind_cancellation_slot.hpp>
 #endif
 
+#ifdef AGRPC_ASIO_HAS_RECYCLING_ALLOCATOR
+#include <asio/recycling_allocator.hpp>
+#endif
+
 #ifdef AGRPC_ASIO_HAS_IMMEDIATE_EXECUTOR
 #include <asio/associated_immediate_executor.hpp>
 #endif
@@ -70,6 +74,10 @@
 #ifdef AGRPC_ASIO_HAS_CANCELLATION_SLOT
 #include <boost/asio/associated_cancellation_slot.hpp>
 #include <boost/asio/bind_cancellation_slot.hpp>
+#endif
+
+#ifdef AGRPC_ASIO_HAS_RECYCLING_ALLOCATOR
+#include <boost/asio/recycling_allocator.hpp>
 #endif
 
 #ifdef AGRPC_ASIO_HAS_IMMEDIATE_EXECUTOR

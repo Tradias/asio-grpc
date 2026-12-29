@@ -55,6 +55,13 @@ using asio::associated_allocator_t;
 using asio::get_associated_executor;
 
 using asio::get_associated_allocator;
+
+#ifdef AGRPC_ASIO_HAS_RECYCLING_ALLOCATOR
+using asio::recycling_allocator;
+#else
+template <class T>
+using recycling_allocator = std::allocator<T>;
+#endif
 }
 
 template <class Executor>
