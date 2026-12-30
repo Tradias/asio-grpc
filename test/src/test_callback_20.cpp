@@ -33,8 +33,16 @@ using ServerCallbackTest = test::ServerCallbackTest;
 
 TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine automatic cancellation")
 {
-    service.unary = [](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
+    service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
+        co_await []() -> asio::awaitable<void>
+        {
+            co_return;
+        }();
+        CHECK(co_await []() -> asio::awaitable<bool>
+              {
+                  co_return true;
+              }());
         co_return;
     };
     Request request;

@@ -25,6 +25,9 @@
 #include <coroutine>
 
 #ifdef AGRPC_BOOST_ASIO
+#include <boost/asio/awaitable.hpp>
+#include <boost/asio/co_spawn.hpp>
+// #include <boost/asio/experimental/coro.hpp>
 #include <boost/asio/system_executor.hpp>
 #include <boost/cobalt/op.hpp>
 #else
@@ -158,6 +161,24 @@ union ServerReactorPromiseType
     auto await_transform(boost::cobalt::this_coro::executor_t v)
     {
         return boost::cobalt::enable_await_executor<ServerReactorPromiseType>{}.await_transform(v);
+    }
+
+    // template <class Yield, class Return, class Executor, class Allocator>
+    // auto await_transform(asio::experimental::coro<Yield, Return, Executor, Allocator>& c)
+    // {
+    //     return c.async_resume(boost::cobalt::use_op);
+    // }
+
+    // template <class Yield, class Return, class Executor, class Allocator, class... Args>
+    // auto await_transform(asio::experimental::coro<Yield, Return, Executor, Allocator> c, Args&&...)
+    // {
+    //     return c.async_resume(boost::cobalt::use_op);
+    // }
+
+    template <class T, class Executor>
+    auto await_transform(asio::awaitable<T, Executor> c)
+    {
+        return asio::co_spawn(get_executor(), std::move(c), boost::cobalt::use_op);
     }
 #endif
 
