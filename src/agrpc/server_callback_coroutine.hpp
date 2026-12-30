@@ -191,25 +191,29 @@ template <class Service, class Request, class Response>
 struct std::coroutine_traits<grpc::ServerUnaryReactor*, Service, grpc::CallbackServerContext*, const Request*,
                              Response*>
 {
-    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerUnaryReactor>;
+    using promise_type = agrpc::detail::ServerReactorPromiseType<
+        agrpc::BasicServerUnaryReactor<agrpc::detail::ServiceExecutorTypeT<Service>>>;
 };
 
 template <class Service, class Request, class Response>
 struct std::coroutine_traits<grpc::ServerReadReactor<Request>*, Service, grpc::CallbackServerContext*, Response*>
 {
-    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerReadReactor<Request>>;
+    using promise_type = agrpc::detail::ServerReactorPromiseType<
+        agrpc::BasicServerReadReactor<Request, agrpc::detail::ServiceExecutorTypeT<Service>>>;
 };
 
 template <class Service, class Request, class Response>
 struct std::coroutine_traits<grpc::ServerWriteReactor<Response>*, Service, grpc::CallbackServerContext*, const Request*>
 {
-    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerWriteReactor<Response>>;
+    using promise_type = agrpc::detail::ServerReactorPromiseType<
+        agrpc::BasicServerWriteReactor<Response, agrpc::detail::ServiceExecutorTypeT<Service>>>;
 };
 
 template <class Service, class Request, class Response>
 struct std::coroutine_traits<grpc::ServerBidiReactor<Request, Response>*, Service, grpc::CallbackServerContext*>
 {
-    using promise_type = agrpc::detail::ServerReactorPromiseType<agrpc::ServerBidiReactor<Request, Response>>;
+    using promise_type = agrpc::detail::ServerReactorPromiseType<
+        agrpc::BasicServerBidiReactor<Request, Response, agrpc::detail::ServiceExecutorTypeT<Service>>>;
 };
 
 #endif  // AGRPC_AGRPC_SERVER_CALLBACK_COROUTINE_HPP

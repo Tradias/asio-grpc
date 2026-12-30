@@ -98,6 +98,26 @@ struct WriteArg
     grpc::WriteOptions options_;
 };
 
+#ifdef AGRPC_BOOST_ASIO
+template <class Service>
+using ServiceExecutorTypeT = asio::associated_executor_t<detail::RemoveCrefT<Service>, asio::system_executor>;
+#else
+template <class Service>
+using ServiceExecutorTypeT = void;
+#endif
+
+#ifdef AGRPC_BOOST_ASIO
+template <class Executor>
+struct EnableAwaitExecutor : boost::cobalt::enable_await_executor<EnableAwaitExecutor<Executor>>
+{
+    using executor_type = Executor;
+
+    const executor_type& get_executor() const noexcept { return executor_; }
+
+    const Executor& executor_;
+};
+#endif
+
 template <class Reactor>
 union ServerReactorPromiseType
 {
@@ -130,7 +150,7 @@ union ServerReactorPromiseType
     {
         ReactorAccess::initialize_reactor(reactor_,
 #if defined(AGRPC_BOOST_ASIO) || defined(AGRPC_STANDALONE_ASIO)
-                                          assoc::get_associated_executor(service, asio::system_executor{}),
+                                          asio::get_associated_executor(service, asio::system_executor{}),
 #else
                                           detail::Empty{},
 #endif
@@ -160,7 +180,7 @@ union ServerReactorPromiseType
 
     auto await_transform(boost::cobalt::this_coro::executor_t v)
     {
-        return boost::cobalt::enable_await_executor<ServerReactorPromiseType>{}.await_transform(v);
+        return EnableAwaitExecutor<executor_type>{{}, get_executor()}.await_transform(v);
     }
 
     // template <class Yield, class Return, class Executor, class Allocator>

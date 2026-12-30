@@ -35,6 +35,8 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine automatic cancel
 {
     service.unary = [&](grpc::CallbackServerContext*, const Request*, Response*) -> grpc::ServerUnaryReactor*
     {
+        auto e = co_await boost::cobalt::this_coro::executor;
+        CHECK((std::is_same_v<asio::system_executor, decltype(e)>));
         co_await []() -> asio::awaitable<void>
         {
             co_return;
