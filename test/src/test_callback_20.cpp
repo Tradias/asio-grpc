@@ -45,6 +45,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine automatic cancel
               {
                   co_return true;
               }());
+        server_done();
         co_return;
     };
     Request request;
@@ -56,6 +57,7 @@ TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine automatic cancel
                           p.set_value(status);
                       });
     CHECK_EQ(grpc::StatusCode::CANCELLED, p.get_future().get().error_code());
+    wait_for_server_done();
 }
 
 TEST_CASE_FIXTURE(ServerCallbackTest, "Unary callback coroutine TryCancel")

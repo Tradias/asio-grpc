@@ -67,7 +67,7 @@ struct ExampleService1 final : example::v1::Example::CallbackService
     grpc::ServerUnaryReactor* Unary(grpc::CallbackServerContext*, const example::v1::Request*,
                                     example::v1::Response* response) override
     {
-        agrpc::ServerUnaryReactor& reactor = co_await agrpc::get_reactor;
+        auto& reactor = co_await agrpc::get_reactor;
         response->set_integer(42);
         reactor.initiate_finish(grpc::Status::OK);
         const bool ok = co_await reactor.wait_for_finish();
