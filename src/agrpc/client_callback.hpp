@@ -61,6 +61,11 @@ class BasicClientUnaryReactor : private grpc::ClientUnaryReactor,
 {
   public:
     /**
+     * @brief The underlying gRPC reactor type
+     */
+    using Reactor = grpc::ClientUnaryReactor;
+
+    /**
      * @brief Rebind the BasicClientUnaryReactor to another executor
      */
     template <class OtherExecutor>
@@ -201,6 +206,11 @@ class BasicClientWriteReactor : private grpc::ClientWriteReactor<RequestT>,
      * @brief The request message type
      */
     using Request = RequestT;
+
+    /**
+     * @brief The underlying gRPC reactor type
+     */
+    using Reactor = grpc::ClientWriteReactor<RequestT>;
 
     /**
      * @brief Rebind the BasicClientWriteReactor to another executor
@@ -411,6 +421,11 @@ class BasicClientReadReactor : private grpc::ClientReadReactor<ResponseT>,
     using Response = ResponseT;
 
     /**
+     * @brief The underlying gRPC reactor type
+     */
+    using Reactor = grpc::ClientReadReactor<ResponseT>;
+
+    /**
      * @brief Rebind the BasicClientReadReactor to another executor
      */
     template <class OtherExecutor>
@@ -587,6 +602,11 @@ class BasicClientBidiReactor : private grpc::ClientBidiReactor<RequestT, Respons
      * @brief The response message type
      */
     using Response = ResponseT;
+
+    /**
+     * @brief The underlying gRPC reactor type
+     */
+    using Reactor = grpc::ClientBidiReactor<RequestT, ResponseT>;
 
     /**
      * @brief Rebind the BasicClientBidiReactor to another executor
