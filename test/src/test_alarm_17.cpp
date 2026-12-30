@@ -253,3 +253,58 @@ TEST_CASE_FIXTURE(test::GrpcContextTest, "asio::execution connect and start Alar
     grpc_context.run();
     CHECK(ok);
 }
+
+#ifdef AGRPC_STANDALONE_ASIO
+#include <asio/yield.hpp>
+#elif defined(AGRPC_BOOST_ASIO)
+#include <boost/asio/yield.hpp>
+#endif
+
+TEST_CASE_FIXTURE(test::GrpcContextTest, "asio::coroutine with Alarm")
+{
+    struct Coro : asio::coroutine
+    {
+        using executor_type = agrpc::GrpcContext::executor_type;
+
+        struct Context
+        {
+            std::chrono::system_clock::time_point deadline;
+            agrpc::GrpcContext& grpc_context;
+            bool& ok;
+            agrpc::Alarm alarm{grpc_context};
+
+            Context(std::chrono::system_clock::time_point deadline, agrpc::GrpcContext& grpc_context, bool& ok)
+                : deadline(deadline), grpc_context(grpc_context), ok(ok)
+            {
+            }
+        };
+
+        std::shared_ptr<Context> context;
+
+        Coro(std::chrono::system_clock::time_point deadline, agrpc::GrpcContext& grpc_context, bool& ok)
+            : context(std::make_shared<Context>(deadline, grpc_context, ok))
+        {
+        }
+
+        void operator()(bool wait_ok)
+        {
+            reenter(*this)
+            {
+                yield context->alarm.wait(context->deadline, std::move(*this));
+                context->ok = wait_ok;
+            }
+        }
+
+        executor_type get_executor() const noexcept { return context->grpc_context.get_executor(); }
+    };
+    bool ok{false};
+    Coro{test::ten_milliseconds_from_now(), grpc_context, ok}(false);
+    grpc_context.run();
+    CHECK(ok);
+}
+
+#ifdef AGRPC_STANDALONE_ASIO
+#include <asio/unyield.hpp>
+#elif defined(AGRPC_BOOST_ASIO)
+#include <boost/asio/unyield.hpp>
+#endif
