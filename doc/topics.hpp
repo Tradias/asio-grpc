@@ -54,6 +54,24 @@ Include `<agrpc/server_callback_coroutine.hpp>` to enable C++20 coroutines in gR
  * @defgroup grpc_context GrpcContext: gRPC CompletionQueue wrapper
  *
  * @brief Execution context wrapping `grpc::CompletionQueue` and timers
+
+The main workhorses of this library are the agrpc::GrpcContext and its `executor_type` - agrpc::GrpcExecutor.
+
+The agrpc::GrpcContext implements
+[asio::execution_context](https://www.boost.org/doc/libs/1_93_0/doc/html/boost_asio/reference/execution_context.html)
+and can be used as an argument to Asio functions that expect an `ExecutionContext` like
+[asio::spawn](https://www.boost.org/doc/libs/1_93_0/doc/html/boost_asio/reference/co_spawn.html).
+
+Likewise, the agrpc::GrpcExecutor satisfies the [Executor and Networking
+TS](https://www.boost.org/doc/libs/1_93_0/doc/html/boost_asio/reference/Executor1.html#boost_asio.reference.Executor1.standard_executors)
+and [Scheduler](https://github.com/facebookexperimental/libunifex/blob/main/doc/concepts.md#scheduler) requirements and
+can therefore be used in places where Asio/libunifex expects an `Executor` or `Scheduler`.
+
+The API for RPCs is modeled after the asynchronous, tag-based API of gRPC. As an example, the equivalent for
+`grpc::ClientAsyncReader<helloworld::HelloReply>.Read(helloworld::HelloReply*, void*)` would be
+`agrpc::ClientRPC.read(helloworld::HelloReply&, CompletionToken)`. Instead of the `void*` tag in the gRPC API the
+functions in this library expect a
+[CompletionToken](https://www.boost.org/doc/libs/1_93_0/doc/html/boost_asio/reference/asynchronous_operations.html#boost_asio.reference.asynchronous_operations.completion_tokens_and_handlers).
  */
 
 /**

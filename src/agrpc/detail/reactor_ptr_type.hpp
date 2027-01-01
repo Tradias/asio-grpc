@@ -83,7 +83,7 @@ using RefCountedReactorTypeT = typename RefCountedReactorType<Reactor>::Type;
 struct GetRefCountedReactorBase
 {
     template <class Reactor>
-    static auto get(detail::RefCountedReactorBase<Reactor>*) -> detail::RefCountedReactorBase<Reactor>;
+    static detail::RefCountedReactorBase<Reactor> get(detail::RefCountedReactorBase<Reactor>*);
 };
 
 template <class Reactor>
