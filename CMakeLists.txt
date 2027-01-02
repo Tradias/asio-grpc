@@ -52,7 +52,7 @@ endif()
 
 project(
     asio-grpc
-    VERSION 3.8.0
+    VERSION 3.9.0
     DESCRIPTION "Asynchronous gRPC with Asio/unified executors"
     HOMEPAGE_URL "https://github.com/Tradias/asio-grpc"
     LANGUAGES CXX)
